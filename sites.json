@@ -1,0 +1,907 @@
+
+[
+  {
+    "name": "Instagram",
+    "url": "https://www.instagram.com/{username}/"
+  },
+  {
+    "name": "TikTok",
+    "url": "https://www.tiktok.com/@{username}"
+  },
+  {
+    "name": "X",
+    "url": "https://x.com/{username}"
+  },
+  {
+    "name": "Facebook",
+    "url": "https://www.facebook.com/{username}"
+  },
+  {
+    "name": "Threads",
+    "url": "https://www.threads.net/@{username}"
+  },
+  {
+    "name": "Reddit",
+    "url": "https://www.reddit.com/user/{username}/"
+  },
+  {
+    "name": "Pinterest",
+    "url": "https://www.pinterest.com/{username}/"
+  },
+  {
+    "name": "Snapchat",
+    "url": "https://www.snapchat.com/add/{username}"
+  },
+  {
+    "name": "Telegram",
+    "url": "https://t.me/{username}"
+  },
+  {
+    "name": "Tumblr",
+    "url": "https://{username}.tumblr.com/"
+  },
+  {
+    "name": "Bluesky",
+    "url": "https://bsky.app/profile/{username}"
+  },
+  {
+    "name": "Mastodon Social",
+    "url": "https://mastodon.social/@{username}"
+  },
+  {
+    "name": "Truth Social",
+    "url": "https://truthsocial.com/@{username}"
+  },
+  {
+    "name": "GETTR",
+    "url": "https://gettr.com/user/{username}"
+  },
+  {
+    "name": "Gab",
+    "url": "https://gab.com/{username}"
+  },
+  {
+    "name": "VK",
+    "url": "https://vk.com/{username}"
+  },
+  {
+    "name": "OK.ru",
+    "url": "https://ok.ru/{username}"
+  },
+  {
+    "name": "Weibo",
+    "url": "https://weibo.com/u/{username}"
+  },
+  {
+    "name": "Douyin",
+    "url": "https://www.douyin.com/user/{username}"
+  },
+  {
+    "name": "Bilibili",
+    "url": "https://space.bilibili.com/{username}"
+  },
+  {
+    "name": "LINE VOOM",
+    "url": "https://linevoom.line.me/user/{username}"
+  },
+  {
+    "name": "Lemon8",
+    "url": "https://www.lemon8-app.com/@{username}"
+  },
+  {
+    "name": "BeReal",
+    "url": "https://bereal.com/{username}"
+  },
+  {
+    "name": "MeWe",
+    "url": "https://mewe.com/i/{username}"
+  },
+  {
+    "name": "Minds",
+    "url": "https://www.minds.com/{username}"
+  },
+  {
+    "name": "Friendica",
+    "url": "https://friendica.social/profile/{username}"
+  },
+  {
+    "name": "Pixelfed",
+    "url": "https://pixelfed.social/{username}"
+  },
+  {
+    "name": "Misskey",
+    "url": "https://misskey.io/@{username}"
+  },
+  {
+    "name": "PeerTube",
+    "url": "https://peertube.tv/accounts/{username}"
+  },
+  {
+    "name": "Lemmy",
+    "url": "https://lemmy.world/u/{username}"
+  },
+  {
+    "name": "YouTube",
+    "url": "https://www.youtube.com/@{username}"
+  },
+  {
+    "name": "Twitch",
+    "url": "https://www.twitch.tv/{username}"
+  },
+  {
+    "name": "Kick",
+    "url": "https://kick.com/{username}"
+  },
+  {
+    "name": "Rumble",
+    "url": "https://rumble.com/user/{username}"
+  },
+  {
+    "name": "Vimeo",
+    "url": "https://vimeo.com/{username}"
+  },
+  {
+    "name": "Dailymotion",
+    "url": "https://www.dailymotion.com/{username}"
+  },
+  {
+    "name": "Odysee",
+    "url": "https://odysee.com/@{username}"
+  },
+  {
+    "name": "DTube",
+    "url": "https://d.tube/#!/c/{username}"
+  },
+  {
+    "name": "PeerTube",
+    "url": "https://diode.zone/a/{username}"
+  },
+  {
+    "name": "Instagram Reels",
+    "url": "https://www.instagram.com/{username}/reels/"
+  },
+  {
+    "name": "GitHub",
+    "url": "https://github.com/{username}"
+  },
+  {
+    "name": "GitLab",
+    "url": "https://gitlab.com/{username}"
+  },
+  {
+    "name": "Bitbucket",
+    "url": "https://bitbucket.org/{username}/"
+  },
+  {
+    "name": "CodePen",
+    "url": "https://codepen.io/{username}"
+  },
+  {
+    "name": "Replit",
+    "url": "https://replit.com/@{username}"
+  },
+  {
+    "name": "Dev.to",
+    "url": "https://dev.to/{username}"
+  },
+  {
+    "name": "HackerNoon",
+    "url": "https://hackernoon.com/u/{username}"
+  },
+  {
+    "name": "Hugging Face",
+    "url": "https://huggingface.co/{username}"
+  },
+  {
+    "name": "Kaggle",
+    "url": "https://www.kaggle.com/{username}"
+  },
+  {
+    "name": "Docker Hub",
+    "url": "https://hub.docker.com/u/{username}"
+  },
+  {
+    "name": "PyPI",
+    "url": "https://pypi.org/user/{username}/"
+  },
+  {
+    "name": "NPM",
+    "url": "https://www.npmjs.com/~{username}"
+  },
+  {
+    "name": "LeetCode",
+    "url": "https://leetcode.com/u/{username}/"
+  },
+  {
+    "name": "Codeforces",
+    "url": "https://codeforces.com/profile/{username}"
+  },
+  {
+    "name": "Codewars",
+    "url": "https://www.codewars.com/users/{username}"
+  },
+  {
+    "name": "HackerRank",
+    "url": "https://www.hackerrank.com/profile/{username}"
+  },
+  {
+    "name": "Exercism",
+    "url": "https://exercism.org/profiles/{username}"
+  },
+  {
+    "name": "CodeChef",
+    "url": "https://www.codechef.com/users/{username}"
+  },
+  {
+    "name": "Topcoder",
+    "url": "https://www.topcoder.com/members/{username}"
+  },
+  {
+    "name": "GitKraken",
+    "url": "https://www.gitkraken.com/{username}"
+  },
+  {
+    "name": "SourceForge",
+    "url": "https://sourceforge.net/u/{username}/profile/"
+  },
+  {
+    "name": "Gitea",
+    "url": "https://gitea.com/{username}"
+  },
+  {
+    "name": "Codeberg",
+    "url": "https://codeberg.org/{username}"
+  },
+  {
+    "name": "Glitch",
+    "url": "https://glitch.com/@{username}"
+  },
+  {
+    "name": "Observable",
+    "url": "https://observablehq.com/@{username}"
+  },
+  {
+    "name": "Stack Overflow",
+    "url": "https://stackoverflow.com/users/{username}"
+  },
+  {
+    "name": "Super User",
+    "url": "https://superuser.com/users/{username}"
+  },
+  {
+    "name": "Server Fault",
+    "url": "https://serverfault.com/users/{username}"
+  },
+  {
+    "name": "Ask Ubuntu",
+    "url": "https://askubuntu.com/users/{username}"
+  },
+  {
+    "name": "Mastodon",
+    "url": "https://mastodon.social/@{username}"
+  },
+  {
+    "name": "Medium",
+    "url": "https://medium.com/@{username}"
+  },
+  {
+    "name": "Substack",
+    "url": "https://{username}.substack.com/"
+  },
+  {
+    "name": "WordPress",
+    "url": "https://{username}.wordpress.com/"
+  },
+  {
+    "name": "Blogger",
+    "url": "https://{username}.blogspot.com/"
+  },
+  {
+    "name": "Wattpad",
+    "url": "https://www.wattpad.com/user/{username}"
+  },
+  {
+    "name": "Archive of Our Own",
+    "url": "https://archiveofourown.org/users/{username}/profile"
+  },
+  {
+    "name": "Goodreads",
+    "url": "https://www.goodreads.com/user/show/{username}"
+  },
+  {
+    "name": "Letterboxd",
+    "url": "https://letterboxd.com/{username}/"
+  },
+  {
+    "name": "MyAnimeList",
+    "url": "https://myanimelist.net/profile/{username}"
+  },
+  {
+    "name": "AniList",
+    "url": "https://anilist.co/user/{username}/"
+  },
+  {
+    "name": "Trakt",
+    "url": "https://trakt.tv/users/{username}"
+  },
+  {
+    "name": "Last.fm",
+    "url": "https://www.last.fm/user/{username}"
+  },
+  {
+    "name": "Serializd",
+    "url": "https://www.serializd.com/user/{username}"
+  },
+  {
+    "name": "TV Time",
+    "url": "https://www.tvtime.com/user/{username}"
+  },
+  {
+    "name": "MangaUpdates",
+    "url": "https://www.mangaupdates.com/members.html?id={username}"
+  },
+  {
+    "name": "FanFiction",
+    "url": "https://www.fanfiction.net/u/{username}"
+  },
+  {
+    "name": "Royal Road",
+    "url": "https://www.royalroad.com/profile/{username}"
+  },
+  {
+    "name": "Inkitt",
+    "url": "https://www.inkitt.com/{username}"
+  },
+  {
+    "name": "Scribble Hub",
+    "url": "https://www.scribblehub.com/profile/{username}/"
+  },
+  {
+    "name": "Quotev",
+    "url": "https://www.quotev.com/{username}"
+  },
+  {
+    "name": "SoundCloud",
+    "url": "https://soundcloud.com/{username}"
+  },
+  {
+    "name": "Bandcamp",
+    "url": "https://{username}.bandcamp.com/"
+  },
+  {
+    "name": "Mixcloud",
+    "url": "https://www.mixcloud.com/{username}/"
+  },
+  {
+    "name": "Deezer",
+    "url": "https://www.deezer.com/profile/{username}"
+  },
+  {
+    "name": "Audiomack",
+    "url": "https://audiomack.com/{username}"
+  },
+  {
+    "name": "HearThis",
+    "url": "https://hearthis.at/{username}/"
+  },
+  {
+    "name": "Last.fm",
+    "url": "https://www.last.fm/user/{username}"
+  },
+  {
+    "name": "Discogs",
+    "url": "https://www.discogs.com/user/{username}"
+  },
+  {
+    "name": "Rate Your Music",
+    "url": "https://rateyourmusic.com/~{username}"
+  },
+  {
+    "name": "Genius",
+    "url": "https://genius.com/{username}"
+  },
+  {
+    "name": "Flickr",
+    "url": "https://www.flickr.com/people/{username}/"
+  },
+  {
+    "name": "500px",
+    "url": "https://500px.com/p/{username}"
+  },
+  {
+    "name": "VSCO",
+    "url": "https://vsco.co/{username}"
+  },
+  {
+    "name": "Behance",
+    "url": "https://www.behance.net/{username}"
+  },
+  {
+    "name": "Dribbble",
+    "url": "https://dribbble.com/{username}"
+  },
+  {
+    "name": "DeviantArt",
+    "url": "https://www.deviantart.com/{username}"
+  },
+  {
+    "name": "ArtStation",
+    "url": "https://www.artstation.com/{username}"
+  },
+  {
+    "name": "Pixiv",
+    "url": "https://www.pixiv.net/users/{username}"
+  },
+  {
+    "name": "Newgrounds",
+    "url": "https://{username}.newgrounds.com/"
+  },
+  {
+    "name": "Itch.io",
+    "url": "https://{username}.itch.io/"
+  },
+  {
+    "name": "Game Jolt",
+    "url": "https://gamejolt.com/@{username}"
+  },
+  {
+    "name": "Mod DB",
+    "url": "https://www.moddb.com/members/{username}"
+  },
+  {
+    "name": "Sketchfab",
+    "url": "https://sketchfab.com/{username}"
+  },
+  {
+    "name": "Polycount",
+    "url": "https://polycount.com/profile/{username}"
+  },
+  {
+    "name": "CGSociety",
+    "url": "https://cgsociety.org/profile/{username}"
+  },
+  {
+    "name": "Artfol",
+    "url": "https://artfol.me/{username}"
+  },
+  {
+    "name": "Cara",
+    "url": "https://cara.app/{username}"
+  },
+  {
+    "name": "Patreon",
+    "url": "https://www.patreon.com/{username}"
+  },
+  {
+    "name": "Ko-fi",
+    "url": "https://ko-fi.com/{username}"
+  },
+  {
+    "name": "Buy Me a Coffee",
+    "url": "https://www.buymeacoffee.com/{username}"
+  },
+  {
+    "name": "Gumroad",
+    "url": "https://{username}.gumroad.com/"
+  },
+  {
+    "name": "Product Hunt",
+    "url": "https://www.producthunt.com/@{username}"
+  },
+  {
+    "name": "Indie Hackers",
+    "url": "https://www.indiehackers.com/{username}"
+  },
+  {
+    "name": "AngelList",
+    "url": "https://wellfound.com/u/{username}"
+  },
+  {
+    "name": "Keybase",
+    "url": "https://keybase.io/{username}"
+  },
+  {
+    "name": "Gravatar",
+    "url": "https://gravatar.com/{username}"
+  },
+  {
+    "name": "About.me",
+    "url": "https://about.me/{username}"
+  },
+  {
+    "name": "Linktree",
+    "url": "https://linktr.ee/{username}"
+  },
+  {
+    "name": "Carrd",
+    "url": "https://{username}.carrd.co/"
+  },
+  {
+    "name": "Solo.to",
+    "url": "https://solo.to/{username}"
+  },
+  {
+    "name": "Beacons",
+    "url": "https://beacons.ai/{username}"
+  },
+  {
+    "name": "Bio.site",
+    "url": "https://bio.site/{username}"
+  },
+  {
+    "name": "AllMyLinks",
+    "url": "https://allmylinks.com/{username}"
+  },
+  {
+    "name": "Link.me",
+    "url": "https://link.me/{username}"
+  },
+  {
+    "name": "Etsy",
+    "url": "https://www.etsy.com/shop/{username}"
+  },
+  {
+    "name": "eBay",
+    "url": "https://www.ebay.com/usr/{username}"
+  },
+  {
+    "name": "Redbubble",
+    "url": "https://www.redbubble.com/people/{username}"
+  },
+  {
+    "name": "Society6",
+    "url": "https://society6.com/{username}"
+  },
+  {
+    "name": "Zazzle",
+    "url": "https://www.zazzle.com/store/{username}"
+  },
+  {
+    "name": "Teepublic",
+    "url": "https://www.teepublic.com/user/{username}"
+  },
+  {
+    "name": "Threadless",
+    "url": "https://www.threadless.com/@{username}"
+  },
+  {
+    "name": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/user/{username}"
+  },
+  {
+    "name": "Chess.com",
+    "url": "https://www.chess.com/member/{username}"
+  },
+  {
+    "name": "Lichess",
+    "url": "https://lichess.org/@/{username}"
+  },
+  {
+    "name": "Steam",
+    "url": "https://steamcommunity.com/id/{username}/"
+  },
+  {
+    "name": "Roblox",
+    "url": "https://www.roblox.com/users/profile?username={username}"
+  },
+  {
+    "name": "Minecraft",
+    "url": "https://namemc.com/profile/{username}"
+  },
+  {
+    "name": "Planet Minecraft",
+    "url": "https://www.planetminecraft.com/member/{username}/"
+  },
+  {
+    "name": "Speedrun.com",
+    "url": "https://www.speedrun.com/users/{username}"
+  },
+  {
+    "name": "Fortnite Tracker",
+    "url": "https://fortnitetracker.com/profile/all/{username}"
+  },
+  {
+    "name": "Trackmania",
+    "url": "https://trackmania.io/#/player/{username}"
+  },
+  {
+    "name": "BoardGameGeek",
+    "url": "https://boardgamegeek.com/user/{username}"
+  },
+  {
+    "name": "Backloggd",
+    "url": "https://backloggd.com/u/{username}/"
+  },
+  {
+    "name": "HowLongToBeat",
+    "url": "https://howlongtobeat.com/user/{username}"
+  },
+  {
+    "name": "MobyGames",
+    "url": "https://www.mobygames.com/user/{username}/"
+  },
+  {
+    "name": "Instructables",
+    "url": "https://www.instructables.com/member/{username}/"
+  },
+  {
+    "name": "Thingiverse",
+    "url": "https://www.thingiverse.com/{username}/about"
+  },
+  {
+    "name": "Printables",
+    "url": "https://www.printables.com/@{username}"
+  },
+  {
+    "name": "MakerWorld",
+    "url": "https://makerworld.com/en/@{username}"
+  },
+  {
+    "name": "Hackaday.io",
+    "url": "https://hackaday.io/{username}"
+  },
+  {
+    "name": "Hackster",
+    "url": "https://www.hackster.io/{username}"
+  },
+  {
+    "name": "ResearchGate",
+    "url": "https://www.researchgate.net/profile/{username}"
+  },
+  {
+    "name": "Academia.edu",
+    "url": "https://independent.academia.edu/{username}"
+  },
+  {
+    "name": "ORCID",
+    "url": "https://orcid.org/{username}"
+  },
+  {
+    "name": "Xing",
+    "url": "https://www.xing.com/profile/{username}"
+  },
+  {
+    "name": "LinkedIn",
+    "url": "https://www.linkedin.com/in/{username}/"
+  },
+  {
+    "name": "Wellfound",
+    "url": "https://wellfound.com/u/{username}"
+  },
+  {
+    "name": "Polywork",
+    "url": "https://www.polywork.com/{username}"
+  },
+  {
+    "name": "Speaker Deck",
+    "url": "https://speakerdeck.com/{username}"
+  },
+  {
+    "name": "SlideShare",
+    "url": "https://www.slideshare.net/{username}"
+  },
+  {
+    "name": "ResearcherID",
+    "url": "https://www.webofscience.com/wos/author/record/{username}"
+  },
+  {
+    "name": "Hacker News",
+    "url": "https://news.ycombinator.com/user?id={username}"
+  },
+  {
+    "name": "Lobsters",
+    "url": "https://lobste.rs/u/{username}"
+  },
+  {
+    "name": "Product Hunt",
+    "url": "https://www.producthunt.com/@{username}"
+  },
+  {
+    "name": "Indie Hackers",
+    "url": "https://www.indiehackers.com/{username}"
+  },
+  {
+    "name": "Disqus",
+    "url": "https://disqus.com/by/{username}/"
+  },
+  {
+    "name": "Gravatar",
+    "url": "https://gravatar.com/{username}"
+  },
+  {
+    "name": "Keybase",
+    "url": "https://keybase.io/{username}"
+  },
+  {
+    "name": "Internet Archive",
+    "url": "https://archive.org/details/@{username}"
+  },
+  {
+    "name": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/User:{username}"
+  },
+  {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/User:{username}"
+  },
+  {
+    "name": "Fandom",
+    "url": "https://community.fandom.com/wiki/User:{username}"
+  },
+  {
+    "name": "Wikia",
+    "url": "https://www.fandom.com/u/{username}"
+  },
+  {
+    "name": "Miraheze",
+    "url": "https://meta.miraheze.org/wiki/User:{username}"
+  },
+  {
+    "name": "Stack Exchange",
+    "url": "https://stackexchange.com/users/{username}"
+  },
+  {
+    "name": "Ask.fm",
+    "url": "https://ask.fm/{username}"
+  },
+  {
+    "name": "Quora",
+    "url": "https://www.quora.com/profile/{username}"
+  },
+  {
+    "name": "Scribd",
+    "url": "https://www.scribd.com/{username}"
+  },
+  {
+    "name": "Issuu",
+    "url": "https://issuu.com/{username}"
+  },
+  {
+    "name": "Flipboard",
+    "url": "https://flipboard.com/@{username}"
+  },
+  {
+    "name": "Pocket",
+    "url": "https://getpocket.com/@{username}"
+  },
+  {
+    "name": "Raindrop.io",
+    "url": "https://raindrop.io/{username}"
+  },
+  {
+    "name": "Are.na",
+    "url": "https://www.are.na/{username}"
+  },
+  {
+    "name": "Pearltrees",
+    "url": "https://www.pearltrees.com/{username}"
+  },
+  {
+    "name": "Minds",
+    "url": "https://www.minds.com/{username}"
+  },
+  {
+    "name": "Ello",
+    "url": "https://ello.co/{username}"
+  },
+  {
+    "name": "Vero",
+    "url": "https://vero.co/{username}"
+  },
+  {
+    "name": "Cohost",
+    "url": "https://cohost.org/{username}"
+  },
+  {
+    "name": "Write.as",
+    "url": "https://write.as/{username}"
+  },
+  {
+    "name": "Teletype",
+    "url": "https://teletype.in/@{username}"
+  },
+  {
+    "name": "Bear Blog",
+    "url": "https://{username}.bearblog.dev/"
+  },
+  {
+    "name": "Hashnode",
+    "url": "https://hashnode.com/@{username}"
+  },
+  {
+    "name": "Ghost",
+    "url": "https://{username}.ghost.io/"
+  },
+  {
+    "name": "LiveJournal",
+    "url": "https://{username}.livejournal.com/"
+  },
+  {
+    "name": "Dreamwidth",
+    "url": "https://www.dreamwidth.org/users/{username}/"
+  },
+  {
+    "name": "Pillowfort",
+    "url": "https://www.pillowfort.social/{username}"
+  },
+  {
+    "name": "Newgrounds",
+    "url": "https://{username}.newgrounds.com/"
+  },
+  {
+    "name": "Ravelry",
+    "url": "https://www.ravelry.com/people/{username}"
+  },
+  {
+    "name": "AllTrails",
+    "url": "https://www.alltrails.com/members/{username}"
+  },
+  {
+    "name": "Strava",
+    "url": "https://www.strava.com/athletes/{username}"
+  },
+  {
+    "name": "Komoot",
+    "url": "https://www.komoot.com/user/{username}"
+  },
+  {
+    "name": "Untappd",
+    "url": "https://untappd.com/user/{username}"
+  },
+  {
+    "name": "Vivino",
+    "url": "https://www.vivino.com/users/{username}"
+  },
+  {
+    "name": "Letterboxd",
+    "url": "https://letterboxd.com/{username}/"
+  },
+  {
+    "name": "MyAnimeList",
+    "url": "https://myanimelist.net/profile/{username}"
+  },
+  {
+    "name": "AniList",
+    "url": "https://anilist.co/user/{username}/"
+  },
+  {
+    "name": "Anime-Planet",
+    "url": "https://www.anime-planet.com/users/{username}"
+  },
+  {
+    "name": "MangaDex",
+    "url": "https://mangadex.org/user/{username}"
+  },
+  {
+    "name": "AnimeBytes",
+    "url": "https://animebytes.tv/user.php?id={username}"
+  },
+  {
+    "name": "GOG",
+    "url": "https://www.gog.com/u/{username}"
+  },
+  {
+    "name": "Modrinth",
+    "url": "https://modrinth.com/user/{username}"
+  },
+  {
+    "name": "CurseForge",
+    "url": "https://www.curseforge.com/members/{username}"
+  },
+  {
+    "name": "Nexus Mods",
+    "url": "https://www.nexusmods.com/users/{username}"
+  },
+  {
+    "name": "OpenCollective",
+    "url": "https://opencollective.com/{username}"
+  },
+  {
+    "name": "Liberapay",
+    "url": "https://liberapay.com/{username}/"
+  },
+  {
+    "name": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/user/{username}"
+  }
+]
