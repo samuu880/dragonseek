@@ -1,95 +1,77 @@
 
+import os
 import csv
-import html
 import json
-import re
-from pathlib import Path
-
-FIELDS = [
-    "site",
-        "status",
-            "http_code",
-                "url",
-                    "error"
-                    ]
+import html
+from datetime import datetime
 
 
-                    def export(items, username, fmt, folder):
-                        if fmt not in ("txt", "csv", "json", "html", "md"):
-                                raise ValueError("Formato non supportato.")
+def export(items, username, fmt, folder="results"):
+    os.makedirs(folder, exist_ok=True)
 
-                                    if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", username):
-                                            raise ValueError("Username non valido.")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"{username}_{timestamp}.{fmt}"
+    path = os.path.join(folder, filename)
 
-                                                target = Path(folder)
-                                                    target.mkdir(parents=True, exist_ok=True)
+    if fmt == "json":
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(items, file, indent=4, ensure_ascii=False)
 
-                                                        path = target / f"{username}.{fmt}"
+    elif fmt == "csv":
+        if items:
+            with open(path, "w", newline="", encoding="utf-8") as file:
+                writer = csv.DictWriter(
+                    file,
+                    fieldnames=items[0].keys()
+                )
+                writer.writeheader()
+                writer.writerows(items)
 
-                                                            if fmt == "json":
-                                                                    path.write_text(
-                                                                                json.dumps(items, ensure_ascii=False, indent=2),
-                                                                                            encoding="utf-8"
-                                                                                                    )
+    elif fmt == "txt":
+        with open(path, "w", encoding="utf-8") as file:
+            for item in items:
+                file.write(
+                    f"{item.get('site', '')} | "
+                    f"{item.get('status', '')} | "
+                    f"{item.get('url', '')}\n"
+                )
 
-                                                                                                        elif fmt == "csv":
-                                                                                                                with path.open("w", newline="", encoding="utf-8") as file:
-                                                                                                                            writer = csv.DictWriter(file, fieldnames=FIELDS)
-                                                                                                                                        writer.writeheader()
-                                                                                                                                                    writer.writerows(items)
+    elif fmt == "md":
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(f"# DragonSeek report: {username}\n\n")
+            file.write("| Site | Status | URL |\n")
+            file.write("|---|---|---|\n")
 
-                                                                                                                                                        elif fmt == "txt":
-                                                                                                                                                                content = "\n".join(
-                                                                                                                                                                            f"[{x['status']}] {x['site']} | {x['url']}"
-                                                                                                                                                                                        for x in items
-                                                                                                                                                                                                )
+            for item in items:
+                file.write(
+                    f"| {item.get('site', '')} "
+                    f"| {item.get('status', '')} "
+                    f"| {item.get('url', '')} |\n"
+                )
 
-                                                                                                                                                                                                        path.write_text(content + "\n", encoding="utf-8")
+    elif fmt == "html":
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(
+                "<!DOCTYPE html><html><head>"
+                "<meta charset='UTF-8'>"
+                f"<title>DragonSeek - {html.escape(username)}</title>"
+                "</head><body>"
+                f"<h1>DragonSeek Report: {html.escape(username)}</h1>"
+                "<table border='1'><tr>"
+                "<th>Site</th><th>Status</th><th>URL</th>"
+                "</tr>"
+            )
 
-                                                                                                                                                                                                            elif fmt == "md":
-                                                                                                                                                                                                                    rows = [
-                                                                                                                                                                                                                                "# DragonSeek",
-                                                                                                                                                                                                                                            f"Username: `{username}`",
-                                                                                                                                                                                                                                                        "",
-                                                                                                                                                                                                                                                                    "| Social | Status | HTTP | URL |",
-                                                                                                                                                                                                                                                                                "|---|---|---:|---|"
-                                                                                                                                                                                                                                                                                        ]
+            for item in items:
+                file.write("<tr>")
+                for key in ("site", "status", "url"):
+                    value = html.escape(str(item.get(key, "")))
+                    file.write(f"<td>{value}</td>")
+                file.write("</tr>")
 
-                                                                                                                                                                                                                                                                                                rows.extend(
-                                                                                                                                                                                                                                                                                                            f"| {x['site']} | {x['status']} | "
-                                                                                                                                                                                                                                                                                                                        f"{x['http_code'] or ''} | {x['url']} |"
-                                                                                                                                                                                                                                                                                                                                    for x in items
-                                                                                                                                                                                                                                                                                                                                            )
+            file.write("</table></body></html>")
 
-                                                                                                                                                                                                                                                                                                                                                    path.write_text(
-                                                                                                                                                                                                                                                                                                                                                                "\n".join(rows) + "\n",
-                                                                                                                                                                                                                                                                                                                                                                            encoding="utf-8"
-                                                                                                                                                                                                                                                                                                                                                                                    )
+    else:
+        raise ValueError(f"Formato non supportato: {fmt}")
 
-                                                                                                                                                                                                                                                                                                                                                                                        elif fmt == "html":
-                                                                                                                                                                                                                                                                                                                                                                                                rows = ""
-
-                                                                                                                                                                                                                                                                                                                                                                                                        for x in items:
-                                                                                                                                                                                                                                                                                                                                                                                                                    rows += (
-                                                                                                                                                                                                                                                                                                                                                                                                                                    f"<tr><td>{html.escape(x['site'])}</td>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    f"<td>{html.escape(x['status'])}</td>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                    f"<td>{x['http_code'] or ''}</td>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    f"<td><a href=\"{html.escape(x['url'], quote=True)}\">"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "Open</a></td></tr>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                )
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        page = (
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "<!doctype html><html><head>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                "<meta charset='utf-8'>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "<title>DragonSeek</title></head><body>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        f"<h1>DragonSeek - @{html.escape(username)}</h1>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "<table border='1'>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                "<tr><th>Social</th><th>Status</th>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            "<th>HTTP</th><th>Profile</th></tr>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        f"{rows}</table></body></html>"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                )
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        path.write_text(page, encoding="utf-8")
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            return path
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+    return path
