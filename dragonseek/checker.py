@@ -1,46 +1,54 @@
 
 import requests
-from requests.exceptions import RequestException
+from concurrent.futures import ThreadPoolExecutor
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Android; DragonSeek/2.0)"
+    "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+}
+
+def check(site, username, timeout=8):
+    name = site.get("name", "Unknown")
+    url = site.get("url", "").replace("{username}", username)
+
+    if not url.startswith(("https://", "http://")):
+        return {
+            "site": name,
+            "url": url,
+            "status": "UNKNOWN"
+        }
+
+    try:
+        response = requests.get(
+            url,
+            headers=HEADERS,
+            timeout=timeout,
+            allow_redirects=True
+        )
+
+        if response.status_code == 404:
+            status = "NOT_FOUND"
+        elif response.status_code in (200, 301, 302):
+            status = "POSSIBLE"
+        else:
+            status = "UNKNOWN"
+
+    except requests.RequestException:
+        status = "UNKNOWN"
+
+    return {
+        "site": name,
+        "url": url,
+        "status": status
     }
 
 
-    def check(site, username, timeout=8):
-        url = site["url"].format(username=username)
+def check_all(sites, username, timeout=8, workers=10):
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        results = list(
+            executor.map(
+                lambda site: check(site, username, timeout),
+                sites
+            )
+        )
 
-            result = {
-                    "site": site["name"],
-                            "url": url,
-                                    "status": "UNKNOWN",
-                                            "http_code": None
-                                                }
-
-                                                    try:
-                                                            with requests.get(
-                                                                        url,
-                                                                                    headers=HEADERS,
-                                                                                                timeout=timeout,
-                                                                                                            allow_redirects=True,
-                                                                                                                        stream=True
-                                                                                                                                ) as response:
-
-                                                                                                                                            code = response.status_code
-                                                                                                                                                        result["http_code"] = code
-                                                                                                                                                                    result["url"] = response.url
-
-                                                                                                                                                                                if code in (404, 410):
-                                                                                                                                                                                                result["status"] = "NOT_FOUND"
-
-                                                                                                                                                                                                            elif 200 <= code < 300:
-                                                                                                                                                                                                                            result["status"] = "POSSIBLE"
-
-                                                                                                                                                                                                                                        elif code in (401, 403, 429):
-                                                                                                                                                                                                                                                        result["status"] = "UNKNOWN"
-
-                                                                                                                                                                                                                                                            except RequestException as error:
-                                                                                                                                                                                                                                                                    result["error"] = type(error).__name__
-
-                                                                                                                                                                                                                                                                        return result
-                                                                                                                                                                                                                                                                        
+    return results
