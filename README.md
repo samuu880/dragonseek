@@ -46,7 +46,6 @@ python main.py user --color always
 | `--color` | Color mode (`auto`, `always`, `never`) |
 
 Colors are enabled automatically in interactive terminals. Use `--color never` to disable them or `--color always` to force them.
-Usernames must be 1 to 40 characters long and may contain letters, numbers, dots, underscores, and hyphens.
 
 ## Results
 
