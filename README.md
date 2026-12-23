@@ -1,6 +1,6 @@
 # DragonSeek
 
-**DragonSeek** is a lightweight Python username checker for Linux and Termux. It checks publicly accessible profile URLs defined in `sites.json` and exports results in TXT, CSV, JSON, HTML, or Markdown.
+**DragonSeek** is a lightweight Python username checker for Linux and Termux. It searches publicly accessible profile URLs and exports results in TXT, CSV, JSON, HTML, or Markdown formats.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ python main.py user --color always
 
 Colors are enabled automatically in interactive terminals. Use `--color never` to disable them or `--color always` to force them.
 
-Usernames must be 1–40 characters long and may contain letters, numbers, dots, underscores, and hyphens.
+Usernames must be 1 to 40 characters long and may contain letters, numbers, dots, underscores, and hyphens.
 
 ## Results
 
