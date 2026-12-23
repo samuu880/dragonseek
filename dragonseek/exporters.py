@@ -1,35 +1,59 @@
 
-import os
 import csv
-import json
 import html
+import json
+import re
 from datetime import datetime
+from pathlib import Path
+from typing import Iterable, Mapping
 
 
-def export(items, username, fmt, folder="results"):
-    os.makedirs(folder, exist_ok=True)
+SUPPORTED_FORMATS = {"txt", "csv", "json", "html", "md"}
+
+
+def _safe_filename(value: str) -> str:
+    cleaned = re.sub(r"[^\w.-]+", "_", value, flags=re.UNICODE).strip("._")
+    return cleaned or "username"
+
+
+def _markdown(value: object) -> str:
+    return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
+
+
+def export(
+    items: Iterable[Mapping[str, object]],
+    username: str,
+    fmt: str,
+    folder: str | Path = "results",
+) -> Path:
+    fmt = fmt.lower().lstrip(".")
+    if fmt not in SUPPORTED_FORMATS:
+        raise ValueError(f"Unsupported report format: {fmt}")
+
+    rows = list(items)
+    output_folder = Path(folder)
+    output_folder.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"{username}_{timestamp}.{fmt}"
-    path = os.path.join(folder, filename)
+    path = output_folder / f"{_safe_filename(username)}_{timestamp}.{fmt}"
 
     if fmt == "json":
-        with open(path, "w", encoding="utf-8") as file:
-            json.dump(items, file, indent=4, ensure_ascii=False)
+        with path.open("w", encoding="utf-8") as file:
+            json.dump(rows, file, indent=2, ensure_ascii=False)
 
     elif fmt == "csv":
-        if items:
-            with open(path, "w", newline="", encoding="utf-8") as file:
-                writer = csv.DictWriter(
-                    file,
-                    fieldnames=items[0].keys()
-                )
-                writer.writeheader()
-                writer.writerows(items)
+        fieldnames = ("site", "status", "url")
+        with path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(
+                {key: item.get(key, "") for key in fieldnames}
+                for item in rows
+            )
 
     elif fmt == "txt":
-        with open(path, "w", encoding="utf-8") as file:
-            for item in items:
+        with path.open("w", encoding="utf-8") as file:
+            for item in rows:
                 file.write(
                     f"{item.get('site', '')} | "
                     f"{item.get('status', '')} | "
@@ -37,41 +61,42 @@ def export(items, username, fmt, folder="results"):
                 )
 
     elif fmt == "md":
-        with open(path, "w", encoding="utf-8") as file:
-            file.write(f"# DragonSeek report: {username}\n\n")
+        with path.open("w", encoding="utf-8") as file:
+            file.write(f"# DragonSeek report: {_markdown(username)}\n\n")
             file.write("| Site | Status | URL |\n")
             file.write("|---|---|---|\n")
-
-            for item in items:
+            for item in rows:
                 file.write(
-                    f"| {item.get('site', '')} "
-                    f"| {item.get('status', '')} "
-                    f"| {item.get('url', '')} |\n"
+                    f"| {_markdown(item.get('site', ''))} "
+                    f"| {_markdown(item.get('status', ''))} "
+                    f"| {_markdown(item.get('url', ''))} |\n"
                 )
 
-    elif fmt == "html":
-        with open(path, "w", encoding="utf-8") as file:
-            file.write(
-                "<!DOCTYPE html><html><head>"
-                "<meta charset='UTF-8'>"
-                f"<title>DragonSeek - {html.escape(username)}</title>"
-                "</head><body>"
-                f"<h1>DragonSeek Report: {html.escape(username)}</h1>"
-                "<table border='1'><tr>"
-                "<th>Site</th><th>Status</th><th>URL</th>"
-                "</tr>"
-            )
-
-            for item in items:
-                file.write("<tr>")
-                for key in ("site", "status", "url"):
-                    value = html.escape(str(item.get(key, "")))
-                    file.write(f"<td>{value}</td>")
-                file.write("</tr>")
-
-            file.write("</table></body></html>")
-
     else:
-        raise ValueError(f"Formato non supportato: {fmt}")
+        escaped_username = html.escape(username)
+        with path.open("w", encoding="utf-8") as file:
+            file.write(
+                "<!DOCTYPE html>\n"
+                "<html lang=\"en\">\n"
+                "<head>\n"
+                "  <meta charset=\"UTF-8\">\n"
+                '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                f"  <title>DragonSeek: {escaped_username}</title>\n"
+                "</head>\n"
+                "<body>\n"
+                f"  <h1>DragonSeek Report: {escaped_username}</h1>\n"
+                "  <table>\n"
+                "    <thead><tr><th>Site</th><th>Status</th><th>URL</th></tr></thead>\n"
+                "    <tbody>\n"
+            )
+            for item in rows:
+                values = (
+                    html.escape(str(item.get(key, "")))
+                    for key in ("site", "status", "url")
+                )
+                file.write("      <tr>")
+                file.write("".join(f"<td>{value}</td>" for value in values))
+                file.write("</tr>\n")
+            file.write("    </tbody>\n  </table>\n</body>\n</html>\n")
 
     return path

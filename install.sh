@@ -8,5 +8,5 @@ pkg install -y python
 
 python -m pip install -r requirements.txt
 
-printf "\nDragonSeek installato correttamente!\n"
-printf "Avvio: python main.py username\n"
+printf "\nDragonSeek was installed successfully.\n"
+printf "Start it with: python main.py username\n"

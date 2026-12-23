@@ -3,31 +3,41 @@ import json
 from pathlib import Path
 
 
-def load_sites():
-    path = Path(__file__).resolve().parent.parent / "sites.json"
+def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
+    sites_path = (
+        Path(path)
+        if path is not None
+        else Path(__file__).resolve().parent.parent / "sites.json"
+    )
 
-    if not path.exists():
-        raise FileNotFoundError(f"Database non trovato: {path}")
+    if not sites_path.exists():
+        raise FileNotFoundError(f"Site db not found: {sites_path}")
 
-    with path.open(encoding="utf-8") as file:
-        sites = json.load(file)
+    with sites_path.open("r", encoding="utf-8") as file:
+        data = json.load(file)
 
-    if not isinstance(sites, list):
-        raise ValueError("Database social non valido.")
+    if not isinstance(data, list):
+        raise ValueError("The site db must contain a JSON array.")
 
-    for site in sites:
+    validated: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for index, site in enumerate(data, start=1):
         if not isinstance(site, dict):
-            raise ValueError("Voce social non valida.")
+            raise ValueError(f"Invalid site entry at position {index}.")
 
-        if not isinstance(site.get("name"), str):
-            raise ValueError("Nome social mancante.")
+        name = site.get("name")
+        url = site.get("url")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"Missing site name at position {index}.")
+        if not isinstance(url, str) or not url.strip():
+            raise ValueError(f"Missing URL for {name}.")
+        if "{username}" not in url:
+            raise ValueError(f"Username template is missing for {name}.")
 
-        if not isinstance(site.get("url"), str):
-            raise ValueError("URL social mancante.")
+        entry = (name.strip(), url.strip())
+        if entry in seen:
+            continue
+        seen.add(entry)
+        validated.append({"name": entry[0], "url": entry[1]})
 
-        if "{username}" not in site["url"]:
-            raise ValueError(
-                f"Template username mancante per {site['name']}."
-            )
-
-    return sites
+    return validated

@@ -1,65 +1,88 @@
 
 import argparse
 import re
-import time
 
-from dragonseek.banner import show
-from dragonseek.checker import check
+from dragonseek.checker import check_all
 from dragonseek.exporters import export
 from dragonseek.sites import load_sites
 
 
-def main():
+USERNAME_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,40}")
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="dragonseek",
-        description="DragonSeek - Public Username Search"
+        description="DragonSeek - search for a public username across configured sites.",
     )
+    parser.add_argument("username", nargs="?", help="username to search for")
+    parser.add_argument(
+        "-f",
+        "--format",
+        choices=("txt", "csv", "json", "html", "md"),
+        default="txt",
+        help="report format (default: txt)",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        default="results",
+        help="directory for the generated report (default: results)",
+    )
+    parser.add_argument(
+        "-t",
+        "--timeout",
+        type=float,
+        default=8,
+        help="network timeout in seconds (default: 8)",
+    )
+    parser.add_argument(
+        "-w",
+        "--workers",
+        type=int,
+        default=10,
+        help="number of concurrent checks (default: 10)",
+    )
+    return parser
 
-    parser.add_argument("username", nargs="?")
-    parser.add_argument("-f", "--format", choices=["txt", "csv", "json", "html", "md"], default="txt")
-    parser.add_argument("-o", "--output", default="results")
-    parser.add_argument("-t", "--timeout", type=float, default=8)
-    parser.add_argument("--plain", action="store_true")
 
+def main() -> None:
+    parser = build_parser()
     args = parser.parse_args()
 
     if args.timeout <= 0:
-        parser.error("Timeout non valido.")
+        parser.error("timeout must be greater than zero")
+    if args.workers <= 0:
+        parser.error("workers must be greater than zero")
 
-    if not args.plain:
-        show()
+    username = args.username or input("Username: ").strip()
 
-    username = args.username or input("\033[96mUsername: \033[0m").strip()
+    if not USERNAME_PATTERN.fullmatch(username):
+        parser.error("username must contain 1-40 letters, digits, dots, underscores, or hyphens")
 
-    if not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", username):
-        parser.error("Username non valido.")
+    try:
+        sites = load_sites()
+        results = check_all(
+            sites,
+            username,
+            timeout=args.timeout,
+            workers=args.workers,
+        )
+    except (FileNotFoundError, OSError, ValueError) as exc:
+        parser.error(str(exc))
 
-    sites = load_sites()
-    results = []
+    print(f"\nDragonSeek | @{username}\n")
+    for item in results:
+        print(f"[{item['status']:<10}] {item['site']}")
 
-    print(f"\n\033[95mDRAGONSEEK\033[0m | @{username}\n")
+    try:
+        report = export(results, username, args.format, args.output)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    possible_profiles = sum(item["status"] == "POSSIBLE" for item in results)
 
-    for site in sites:
-        item = check(site, username, args.timeout)
-        results.append(item)
-
-        colors = {
-            "POSSIBLE": "\033[92m",
-            "NOT_FOUND": "\033[90m",
-            "UNKNOWN": "\033[93m"
-        }
-
-        color = colors.get(item["status"], "\033[93m")
-
-        print(f"{color}[{item['status']:<10}]\033[0m {item['site']}")
-        time.sleep(0.2)
-
-    report = export(results, username, args.format, args.output)
-
-    found = sum(x["status"] == "POSSIBLE" for x in results)
-
-    print(f"\n\033[96mPossibili profili: {found}\033[0m")
-    print(f"\033[96mReport: {report}\033[0m")
+    print(f"\nPossible profiles: {possible_profiles}")
+    print(f"Report: {report}")
 
 
 if __name__ == "__main__":
