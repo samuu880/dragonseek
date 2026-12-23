@@ -28,7 +28,11 @@ python main.py user
 python main.py user --format csv --output reports
 <<<<<<< HEAD
 python main.py user --timeout 5 --workers 5 --host-delay 1
+python main.py user --color always
 ```
+
+Terminal colors are enabled automatically in interactive terminals. Use
+`--color never` to disable them or `--color always` to force them.
 
 The username may contain letters, numbers, dots, underscores, and hyphens. It
 must be between 1 and 40 characters long.

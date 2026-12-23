@@ -1,6 +1,8 @@
 import argparse
-from math import isfinite
+import os
 import re
+import sys
+from math import isfinite
 
 from dragonseek.checker import MAX_WORKERS, MIN_HOST_DELAY, check_all
 from dragonseek.exporters import export
@@ -8,6 +10,19 @@ from dragonseek.sites import load_sites
 
 
 USERNAME_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,40}")
+RESET = "\033[0m"
+COLORS = {
+    "green": "\033[92m",
+    "cyan": "\033[96m",
+    "gray": "\033[90m",
+    "yellow": "\033[93m",
+}
+
+
+def colorize(value: str, color: str, enabled: bool) -> str:
+    if not enabled:
+        return value
+    return f"{COLORS[color]}{value}{RESET}"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -49,6 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=MIN_HOST_DELAY,
         help=f"minimum seconds between requests to the same site (default: {MIN_HOST_DELAY})",
     )
+    parser.add_argument(
+        "--color",
+        choices=("auto", "always", "never"),
+        default="auto",
+        help="terminal color mode (default: auto)",
+    )
     return parser
 
 
@@ -65,7 +86,13 @@ def main() -> None:
     if not isfinite(args.host_delay) or args.host_delay < MIN_HOST_DELAY:
         parser.error(f"host delay must be finite and at least {MIN_HOST_DELAY} second")
 
-    username = args.username or input("Username: ").strip()
+    use_color = args.color == "always" or (
+        args.color == "auto"
+        and sys.stdout.isatty()
+        and "NO_COLOR" not in os.environ
+    )
+    prompt = colorize("Username: ", "cyan", use_color)
+    username = args.username or input(prompt).strip()
 
     if not USERNAME_PATTERN.fullmatch(username):
         parser.error("username must contain 1-40 letters, digits, dots, underscores, or hyphens")
@@ -82,9 +109,17 @@ def main() -> None:
     except (FileNotFoundError, OSError, ValueError) as exc:
         parser.error(str(exc))
 
-    print(f"\nDragonSeek | @{username}\n")
+    heading = colorize("DRAGONSEEK // PUBLIC PROFILE CHECK", "green", use_color)
+    print(f"\n{heading} | {colorize('@' + username, 'cyan', use_color)}\n")
+    status_colors = {
+        "POSSIBLE": "green",
+        "NOT_FOUND": "gray",
+        "UNKNOWN": "yellow",
+    }
     for item in results:
-        print(f"[{item['status']:<10}] {item['site']}")
+        status = item["status"]
+        label = colorize(f"[{status:<10}]", status_colors[status], use_color)
+        print(f"{label} {item['site']}")
 
     try:
         report = export(results, username, args.format, args.output)
@@ -92,8 +127,9 @@ def main() -> None:
         parser.error(str(exc))
     possible_profiles = sum(item["status"] == "POSSIBLE" for item in results)
 
-    print(f"\nPossible profiles: {possible_profiles}")
-    print(f"Report: {report}")
+    summary = colorize(f"Possible profiles: {possible_profiles}", "cyan", use_color)
+    print(f"\n{summary}")
+    print(f"{colorize('Report:', 'cyan', use_color)} {report}")
 
 
 if __name__ == "__main__":
