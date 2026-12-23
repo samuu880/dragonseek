@@ -24,9 +24,9 @@ bash install.sh
 ## Usage
 
 ```sh
-python main.py alice
-python main.py alice --format csv --output reports
-python main.py alice --timeout 5 --workers 20
+python main.py user
+python main.py user --format csv --output reports
+python main.py user --timeout 5 --workers 20
 ```
 
 The username may contain letters, numbers, dots, underscores, and hyphens. It
