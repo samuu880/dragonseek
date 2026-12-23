@@ -1,6 +1,6 @@
 # DragonSeek
 
-**DragonSeek** is a lightweight Python username checker for Linux and Termux. It searches publicly accessible profile URLs and exports results in TXT, CSV, JSON, HTML, or Markdown formats.
+**DragonSeek** is a lightweight Python username checker. It searches publicly accessible profile URLs and exports results in TXT, CSV, JSON, HTML, or Markdown formats.
 
 ## Requirements
 
