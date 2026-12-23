@@ -26,7 +26,6 @@ bash install.sh
 ```sh
 python main.py user
 python main.py user --format csv --output reports
-<<<<<<< HEAD
 python main.py user --timeout 5 --workers 5 --host-delay 1
 python main.py user --color always
 ```
