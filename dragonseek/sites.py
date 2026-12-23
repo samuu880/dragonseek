@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -20,7 +19,8 @@ def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
         raise ValueError("The site db must contain a JSON array.")
 
     validated: list[dict[str, str]] = []
-    seen: set[tuple[str, str]] = set()
+    seen_names: set[str] = set()
+    seen_urls: set[str] = set()
     for index, site in enumerate(data, start=1):
         if not isinstance(site, dict):
             raise ValueError(f"Invalid site entry at position {index}.")
@@ -34,10 +34,12 @@ def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
         if "{username}" not in url:
             raise ValueError(f"Username template is missing for {name}.")
 
-        entry = (name.strip(), url.strip())
-        if entry in seen:
+        name_key = name.strip().lower()
+        url_key = url.strip().lower()
+        if name_key in seen_names or url_key in seen_urls:
             continue
-        seen.add(entry)
-        validated.append({"name": entry[0], "url": entry[1]})
+        seen_names.add(name_key)
+        seen_urls.add(url_key)
+        validated.append({"name": name.strip(), "url": url.strip()})
 
     return validated
