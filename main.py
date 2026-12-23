@@ -1,7 +1,8 @@
 import argparse
+from math import isfinite
 import re
 
-from dragonseek.checker import check_all
+from dragonseek.checker import MAX_WORKERS, MIN_HOST_DELAY, check_all
 from dragonseek.exporters import export
 from dragonseek.sites import load_sites
 
@@ -39,8 +40,14 @@ def build_parser() -> argparse.ArgumentParser:
         "-w",
         "--workers",
         type=int,
-        default=10,
-        help="number of concurrent checks (default: 10)",
+        default=MAX_WORKERS,
+        help=f"concurrent checks (maximum: {MAX_WORKERS}; default: {MAX_WORKERS})",
+    )
+    parser.add_argument(
+        "--host-delay",
+        type=float,
+        default=MIN_HOST_DELAY,
+        help=f"minimum seconds between requests to the same site (default: {MIN_HOST_DELAY})",
     )
     return parser
 
@@ -49,10 +56,14 @@ def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
 
-    if args.timeout <= 0:
-        parser.error("timeout must be greater than zero")
+    if not isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("timeout must be a finite number greater than zero")
     if args.workers <= 0:
         parser.error("workers must be greater than zero")
+    if args.workers > MAX_WORKERS:
+        parser.error(f"workers cannot exceed {MAX_WORKERS}")
+    if not isfinite(args.host_delay) or args.host_delay < MIN_HOST_DELAY:
+        parser.error(f"host delay must be finite and at least {MIN_HOST_DELAY} second")
 
     username = args.username or input("Username: ").strip()
 
@@ -66,6 +77,7 @@ def main() -> None:
             username,
             timeout=args.timeout,
             workers=args.workers,
+            host_delay=args.host_delay,
         )
     except (FileNotFoundError, OSError, ValueError) as exc:
         parser.error(str(exc))

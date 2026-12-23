@@ -26,7 +26,8 @@ bash install.sh
 ```sh
 python main.py user
 python main.py user --format csv --output reports
-python main.py user --timeout 5 --workers 20
+<<<<<<< HEAD
+python main.py user --timeout 5 --workers 5 --host-delay 1
 ```
 
 The username may contain letters, numbers, dots, underscores, and hyphens. It
@@ -43,3 +44,8 @@ username and a timestamp.
 
 These checks are indicators only. They cannot guarantee that a profile belongs
 to a particular person.
+
+Requests run concurrently across sites, with a maximum of five workers and at
+least one second between requests to the same host. This conservative pacing
+reduces load but cannot guarantee that a site will not rate-limit or block a
+request. Respect each site's terms and stop scanning if asked.

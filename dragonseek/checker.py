@@ -1,9 +1,15 @@
 from concurrent.futures import ThreadPoolExecutor
-from threading import local
+from math import isfinite
+from threading import Lock, local
+from time import monotonic, sleep
 from typing import Iterable, Mapping
+from urllib.parse import urlsplit
 
 import requests
 
+
+MAX_WORKERS = 5
+MIN_HOST_DELAY = 1.0
 
 HEADERS = {
     "User-Agent": (
@@ -14,6 +20,9 @@ HEADERS = {
 }
 
 _thread_session = local()
+_host_locks: dict[str, Lock] = {}
+_host_last_request: dict[str, float] = {}
+_host_lock_guard = Lock()
 
 
 def _session() -> requests.Session:
@@ -25,7 +34,17 @@ def _session() -> requests.Session:
     return session
 
 
-def check(site: Mapping[str, str], username: str, timeout: float = 8) -> dict[str, str]:
+def _get_host_lock(host: str) -> Lock:
+    with _host_lock_guard:
+        return _host_locks.setdefault(host, Lock())
+
+
+def check(
+    site: Mapping[str, str],
+    username: str,
+    timeout: float = 8,
+    host_delay: float = MIN_HOST_DELAY,
+) -> dict[str, str]:
     name = site.get("name", "Unknown").strip() or "Unknown"
     url_template = site.get("url", "")
     url = url_template.replace("{username}", username)
@@ -33,15 +52,22 @@ def check(site: Mapping[str, str], username: str, timeout: float = 8) -> dict[st
     if not url.startswith(("https://", "http://")):
         return {"site": name, "url": url, "status": "UNKNOWN"}
 
+    host = urlsplit(url).netloc.lower()
+    host_lock = _get_host_lock(host)
     try:
-        response = _session().get(
-            url,
-            timeout=timeout,
-            allow_redirects=True,
-            stream=True,
-        )
-        status_code = response.status_code
-        response.close()
+        with host_lock:
+            elapsed = monotonic() - _host_last_request.get(host, 0)
+            if elapsed < host_delay:
+                sleep(host_delay - elapsed)
+            _host_last_request[host] = monotonic()
+
+            with _session().get(
+                url,
+                timeout=timeout,
+                allow_redirects=True,
+                stream=True,
+            ) as response:
+                status_code = response.status_code
 
         if status_code in (404, 410):
             status = "NOT_FOUND"
@@ -59,15 +85,22 @@ def check_all(
     sites: Iterable[Mapping[str, str]],
     username: str,
     timeout: float = 8,
-    workers: int = 10,
+    workers: int = MAX_WORKERS,
+    host_delay: float = MIN_HOST_DELAY,
 ) -> list[dict[str, str]]:
     if workers <= 0:
         raise ValueError("workers must be greater than zero")
+    if workers > MAX_WORKERS:
+        raise ValueError(f"workers cannot exceed {MAX_WORKERS}")
+    if not isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite number greater than zero")
+    if not isfinite(host_delay) or host_delay < MIN_HOST_DELAY:
+        raise ValueError(f"host delay cannot be less than {MIN_HOST_DELAY} second")
 
     with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="dragonseek") as executor:
         return list(
             executor.map(
-                lambda site: check(site, username, timeout),
+                lambda site: check(site, username, timeout, host_delay),
                 sites,
             )
         )
