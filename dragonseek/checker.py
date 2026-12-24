@@ -1,12 +1,11 @@
+import requests
+
 from concurrent.futures import ThreadPoolExecutor
 from math import isfinite
 from threading import Lock, local
 from time import monotonic, sleep
 from typing import Iterable, Mapping
 from urllib.parse import urlsplit
-
-import requests
-
 
 MAX_WORKERS = 5
 MIN_HOST_DELAY = 1.0
