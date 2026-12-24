@@ -3,6 +3,7 @@ import os
 import re
 import sys
 from math import isfinite
+from time import sleep
 
 from dragonseek.checker import MAX_WORKERS, MIN_HOST_DELAY, check_many
 from dragonseek.exporters import export
@@ -23,6 +24,47 @@ def colorize(value: str, color: str, enabled: bool) -> str:
     if not enabled:
         return value
     return f"{COLORS[color]}{value}{RESET}"
+
+
+def clear_console() -> None:
+    if sys.stdout.isatty():
+        print("\033[2J\033[H", end="", flush=True)
+        return
+    command = "cls" if os.name == "nt" else "clear"
+    os.system(command)
+
+
+def startup_animation(use_color: bool) -> None:
+    dragon = (
+        "              .\n"
+        "             / V\\\n"
+        "            / ( )\\\n"
+        "           /  V  \\\n"
+        "          / DRAGON\\\n"
+        "         /__ SEEK __\\\n"
+        "        /   /  \\   \\\n"
+        "       /___/    \\___\\\n"
+    )
+    print(colorize(dragon, "green", use_color), end="", flush=True)
+    sleep(0.18)
+
+    frames = (
+        "[*] decrypting target profile matrix",
+        "[*] loading public site nodes",
+        "[*] opening threaded search engine",
+        "[*] synchronizing network channels",
+        "[*] DragonSeek is armed",
+    )
+    for frame in frames:
+        print(f"\r{colorize(frame, 'cyan', use_color)}", end="", flush=True)
+        sleep(0.12)
+    print()
+
+    divider = "=" * 52
+    print(colorize(divider, "green", use_color))
+    print(colorize(" DRAGONSEEK", "green", use_color))
+    print(colorize(divider, "green", use_color))
+    print()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -78,6 +120,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("auto", "always", "never"),
         default="auto",
         help="terminal color mode (default: auto)",
+    )
+    parser.add_argument(
+        "--no-animation",
+        action="store_true",
+        help="skip the startup animation",
     )
     return parser
 
@@ -141,6 +188,9 @@ def main() -> None:
         and sys.stdout.isatty()
         and "NO_COLOR" not in os.environ
     )
+    clear_console()
+    if not args.no_animation:
+        startup_animation(use_color)
     usernames = collect_usernames(args, parser, use_color)
     try:
         sites = load_sites()
