@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
     sites_path = (
         Path(path)
