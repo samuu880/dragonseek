@@ -30,7 +30,12 @@ def export(
     output_folder.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = output_folder / f"{_safe_filename(username)}_{timestamp}.{fmt}"
+    filename = f"{_safe_filename(username)}_{timestamp}"
+    path = output_folder / f"{filename}.{fmt}"
+    suffix = 2
+    while path.exists():
+        path = output_folder / f"{filename}_{suffix}.{fmt}"
+        suffix += 1
 
     if fmt == "json":
         with path.open("w", encoding="utf-8") as file:

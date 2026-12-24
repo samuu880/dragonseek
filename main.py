@@ -28,9 +28,18 @@ def colorize(value: str, color: str, enabled: bool) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="dragonseek",
-        description="Search for a public username across configured sites.",
+        description="Check one or more usernames across configured public sites.",
     )
-    parser.add_argument("username", nargs="?", help="username to search for")
+    parser.add_argument(
+        "usernames",
+        nargs="*",
+        help="one or more usernames to check",
+    )
+    parser.add_argument(
+        "-i",
+        "--usernames-file",
+        help="text file containing one username per line",
+    )
     parser.add_argument(
         "-f",
         "--format",
@@ -73,6 +82,44 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def collect_usernames(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    use_color: bool,
+) -> list[str]:
+    usernames = list(args.usernames)
+    if args.usernames_file:
+        try:
+            with open(args.usernames_file, encoding="utf-8") as file:
+                usernames.extend(
+                    line.strip()
+                    for line in file
+                    if line.strip() and not line.lstrip().startswith("#")
+                )
+        except (OSError, UnicodeError) as exc:
+            parser.error(f"could not read usernames file: {exc}")
+
+    if not usernames:
+        prompt = colorize("Usernames (separate with spaces): ", "cyan", use_color)
+        usernames = input(prompt).split()
+    if not usernames:
+        parser.error("provide at least one username")
+
+    unique_usernames: list[str] = []
+    seen_usernames: set[str] = set()
+    for username in usernames:
+        if not USERNAME_PATTERN.fullmatch(username):
+            parser.error(
+                f"invalid username {username!r}; usernames must contain 1-40 "
+                "letters, digits, dots, underscores, or hyphens"
+            )
+        if username not in seen_usernames:
+            unique_usernames.append(username)
+            seen_usernames.add(username)
+
+    return unique_usernames
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -91,48 +138,62 @@ def main() -> None:
         and sys.stdout.isatty()
         and "NO_COLOR" not in os.environ
     )
-    prompt = colorize("Username: ", "cyan", use_color)
-    username = args.username or input(prompt).strip()
-
-    if not USERNAME_PATTERN.fullmatch(username):
-        parser.error("username must contain 1-40 letters, digits, dots, underscores, or hyphens")
-
-    heading = colorize("DRAGONSEEK // PUBLIC PROFILE CHECK", "green", use_color)
-    print(f"\n{heading} | {colorize('@' + username, 'cyan', use_color)}\n", flush=True)
+    usernames = collect_usernames(args, parser, use_color)
     try:
         sites = load_sites()
-        print(f"Checking {len(sites)} sites...\n", flush=True)
-        status_colors = {
-            "POSSIBLE": "green",
-            "NOT_FOUND": "gray",
-            "UNKNOWN": "yellow",
-        }
-
-        def show_result(item: dict[str, str]) -> None:
-            status = item["status"]
-            label = colorize(f"[{status:<10}]", status_colors[status], use_color)
-            print(f"{label} {item['site']}", flush=True)
-
-        results = check_all(
-            sites,
-            username,
-            timeout=args.timeout,
-            workers=args.workers,
-            host_delay=args.host_delay,
-            on_result=show_result,
-        )
     except (FileNotFoundError, OSError, ValueError) as exc:
         parser.error(str(exc))
 
-    try:
-        report = export(results, username, args.format, args.output)
-    except (OSError, ValueError) as exc:
-        parser.error(str(exc))
-    possible_profiles = sum(item["status"] == "POSSIBLE" for item in results)
+    heading = colorize("DragonSeek public profile check", "green", use_color)
+    status_colors = {
+        "POSSIBLE": "green",
+        "NOT_FOUND": "gray",
+        "UNKNOWN": "yellow",
+    }
+    total_possible_profiles = 0
 
-    summary = colorize(f"Possible profiles: {possible_profiles}", "cyan", use_color)
-    print(f"\n{summary}")
-    print(f"{colorize('Report:', 'cyan', use_color)} {report}")
+    def show_result(item: dict[str, str]) -> None:
+        status = item["status"]
+        label = colorize(f"[{status:<10}]", status_colors[status], use_color)
+        print(f"{label} {item['site']}", flush=True)
+
+    for index, username in enumerate(usernames, start=1):
+        batch_position = f" ({index}/{len(usernames)})" if len(usernames) > 1 else ""
+        print(
+            f"\n{heading} | {colorize('@' + username, 'cyan', use_color)}{batch_position}\n",
+            flush=True,
+        )
+        site_label = "site" if len(sites) == 1 else "sites"
+        print(f"Checking {len(sites)} {site_label}...\n", flush=True)
+
+        try:
+            results = check_all(
+                sites,
+                username,
+                timeout=args.timeout,
+                workers=args.workers,
+                host_delay=args.host_delay,
+                on_result=show_result,
+            )
+            report = export(results, username, args.format, args.output)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+
+        possible_profiles = sum(item["status"] == "POSSIBLE" for item in results)
+        total_possible_profiles += possible_profiles
+        summary = colorize(f"Possible profiles: {possible_profiles}", "cyan", use_color)
+        print(f"\n{summary}")
+        print(f"{colorize('Report:', 'cyan', use_color)} {report}")
+
+    if len(usernames) > 1:
+        profile_label = "profile" if total_possible_profiles == 1 else "profiles"
+        summary = colorize(
+            f"Batch complete: {len(usernames)} usernames checked; "
+            f"{total_possible_profiles} possible {profile_label} found.",
+            "cyan",
+            use_color,
+        )
+        print(f"\n{summary}")
 
 
 if __name__ == "__main__":
