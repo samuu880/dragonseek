@@ -61,7 +61,7 @@ Run it with no usernames and it will ask you for them (separated by spaces).
 | `-w`, `--workers` | Simultaneous checks (1 to 32) | `32` |
 | `--host-delay` | Pause between requests to the same host (min. 0.5s) | `0.5` |
 | `--color` | `auto`, `always` or `never` | `auto` |
-- `--no-animation`: Skip the startup console animation.
+| `--no-animation` | Skip the startup console animation | disabled |
 
 ## Results
 
