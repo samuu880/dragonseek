@@ -60,6 +60,4 @@ Reports are saved in the selected output directory with a username-based filenam
 Results are indicative only and do not verify profile ownership or identity.
 
 ## Request Handling
-
-DragonSeek checks multiple sites concurrently, using a maximum of five workers and a minimum one-second delay between requests to the same host.
-This conservative approach helps reduce server load but does not prevent rate limits or blocks. Always respect website terms of service and stop scanning if requested.
+DragonSeek searches up to five sites simultaneously and waits one second between requests to the same host to reduce server load, though rate limits or blocks may still occur.
