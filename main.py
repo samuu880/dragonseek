@@ -28,7 +28,7 @@ def colorize(value: str, color: str, enabled: bool) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="dragonseek",
-        description="DragonSeek - search for a public username across configured sites.",
+        description="Search for a public username across configured sites.",
     )
     parser.add_argument("username", nargs="?", help="username to search for")
     parser.add_argument(
