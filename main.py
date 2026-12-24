@@ -4,7 +4,7 @@ import re
 import sys
 from math import isfinite
 
-from dragonseek.checker import MAX_WORKERS, MIN_HOST_DELAY, check_all
+from dragonseek.checker import MAX_WORKERS, MIN_HOST_DELAY, check_many
 from dragonseek.exporters import export
 from dragonseek.sites import load_sites
 
@@ -151,44 +151,58 @@ def main() -> None:
         "UNKNOWN": "yellow",
     }
     total_possible_profiles = 0
+    completed_usernames = 0
 
-    def show_result(item: dict[str, str]) -> None:
+    if len(usernames) == 1:
+        title = f"{heading} | {colorize('@' + usernames[0], 'cyan', use_color)}"
+    else:
+        title = f"{heading} | Batch of {len(usernames)} usernames"
+    print(f"\n{title}\n", flush=True)
+    username_label = "username" if len(usernames) == 1 else "usernames"
+    site_label = "site" if len(sites) == 1 else "sites"
+    print(
+        f"Checking {len(usernames)} {username_label} across {len(sites)} "
+        f"{site_label} with up to {args.workers} workers...\n",
+        flush=True,
+    )
+
+    def show_result(username: str, item: dict[str, str]) -> None:
         status = item["status"]
         label = colorize(f"[{status:<10}]", status_colors[status], use_color)
-        print(f"{label} {item['site']}", flush=True)
-
-    for index, username in enumerate(usernames, start=1):
-        batch_position = f" ({index}/{len(usernames)})" if len(usernames) > 1 else ""
-        print(
-            f"\n{heading} | {colorize('@' + username, 'cyan', use_color)}{batch_position}\n",
-            flush=True,
+        username_prefix = (
+            f"{colorize('@' + username, 'cyan', use_color)} "
+            if len(usernames) > 1
+            else ""
         )
-        site_label = "site" if len(sites) == 1 else "sites"
-        print(f"Checking {len(sites)} {site_label}...\n", flush=True)
+        print(f"{username_prefix}{label} {item['site']}", flush=True)
 
-        try:
-            results = check_all(
-                sites,
-                username,
-                timeout=args.timeout,
-                workers=args.workers,
-                host_delay=args.host_delay,
-                on_result=show_result,
-            )
+    try:
+        for username, results in check_many(
+            sites,
+            usernames,
+            timeout=args.timeout,
+            workers=args.workers,
+            host_delay=args.host_delay,
+            on_result=show_result,
+        ):
             report = export(results, username, args.format, args.output)
-        except (OSError, ValueError) as exc:
-            parser.error(str(exc))
-
-        possible_profiles = sum(item["status"] == "POSSIBLE" for item in results)
-        total_possible_profiles += possible_profiles
-        summary = colorize(f"Possible profiles: {possible_profiles}", "cyan", use_color)
-        print(f"\n{summary}")
-        print(f"{colorize('Report:', 'cyan', use_color)} {report}")
+            possible_profiles = sum(item["status"] == "POSSIBLE" for item in results)
+            total_possible_profiles += possible_profiles
+            completed_usernames += 1
+            if len(usernames) == 1:
+                summary_text = f"Possible profiles: {possible_profiles}"
+            else:
+                summary_text = f"Possible profiles for @{username}: {possible_profiles}"
+            summary = colorize(summary_text, "cyan", use_color)
+            print(f"\n{summary}")
+            print(f"{colorize('Report:', 'cyan', use_color)} {report}")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
     if len(usernames) > 1:
         profile_label = "profile" if total_possible_profiles == 1 else "profiles"
         summary = colorize(
-            f"Batch complete: {len(usernames)} usernames checked; "
+            f"Batch complete: {completed_usernames} usernames checked; "
             f"{total_possible_profiles} possible {profile_label} found.",
             "cyan",
             use_color,

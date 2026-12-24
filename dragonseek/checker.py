@@ -1,13 +1,13 @@
-import requests
-
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from math import isfinite
 from threading import Lock, local
 from time import monotonic, sleep
-from typing import Callable, Iterable, Mapping
+from typing import Callable, Iterable, Iterator, Mapping
 from urllib.parse import urlsplit
 
-MAX_WORKERS = 5
+import requests
+
+MAX_WORKERS = 10
 MIN_HOST_DELAY = 1.0
 
 HEADERS = {
@@ -88,6 +88,31 @@ def check_all(
     host_delay: float = MIN_HOST_DELAY,
     on_result: Callable[[dict[str, str]], None] | None = None,
 ) -> list[dict[str, str]]:
+    def report_result(_: str, result: dict[str, str]) -> None:
+        if on_result is not None:
+            on_result(result)
+
+    for _, results in check_many(
+        sites,
+        [username],
+        timeout=timeout,
+        workers=workers,
+        host_delay=host_delay,
+        on_result=report_result,
+    ):
+        return results
+    return []
+
+
+def check_many(
+    sites: Iterable[Mapping[str, str]],
+    usernames: Iterable[str],
+    timeout: float = 8,
+    workers: int = MAX_WORKERS,
+    host_delay: float = MIN_HOST_DELAY,
+    on_result: Callable[[str, dict[str, str]], None] | None = None,
+) -> Iterator[tuple[str, list[dict[str, str]]]]:
+    """Check usernames across sites with a shared, bounded worker pool."""
     if workers <= 0:
         raise ValueError("workers must be greater than zero")
     if workers > MAX_WORKERS:
@@ -98,16 +123,58 @@ def check_all(
         raise ValueError(f"host delay cannot be less than {MIN_HOST_DELAY} second")
 
     site_list = list(sites)
-    results: dict[int, dict[str, str]] = {}
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="dragonseek") as executor:
-        futures = {
-            executor.submit(check, site, username, timeout, host_delay): index
-            for index, site in enumerate(site_list)
-        }
-        for future in as_completed(futures):
-            result = future.result()
-            results[futures[future]] = result
-            if on_result is not None:
-                on_result(result)
+    username_list = list(usernames)
+    if not site_list:
+        for username in username_list:
+            yield username, []
+        return
 
-    return [results[index] for index in range(len(site_list))]
+    def generate_tasks() -> Iterator[tuple[int, str, int, Mapping[str, str]]]:
+        for chunk_start in range(0, len(username_list), workers):
+            user_chunk = list(
+                enumerate(
+                    username_list[chunk_start : chunk_start + workers],
+                    start=chunk_start,
+                )
+            )
+            for site_offset in range(len(site_list)):
+                for user_index, username in user_chunk:
+                    site_index = (site_offset + user_index - chunk_start) % len(site_list)
+                    yield user_index, username, site_index, site_list[site_index]
+
+    tasks = iter(generate_tasks())
+    active: dict[Future[dict[str, str]], tuple[int, str, int]] = {}
+    results: dict[int, dict[int, dict[str, str]]] = {}
+    completed_counts = [0] * len(username_list)
+    max_pending = workers * 2
+
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="dragonseek") as executor:
+        def submit_available() -> None:
+            while len(active) < max_pending:
+                try:
+                    user_index, username, site_index, site = next(tasks)
+                except StopIteration:
+                    return
+                future = executor.submit(check, site, username, timeout, host_delay)
+                active[future] = (user_index, username, site_index)
+
+        submit_available()
+        while active:
+            finished, _ = wait(active, return_when=FIRST_COMPLETED)
+            for future in finished:
+                user_index, username, site_index = active.pop(future)
+                result = future.result()
+                results.setdefault(user_index, {})[site_index] = result
+                completed_counts[user_index] += 1
+                if on_result is not None:
+                    on_result(username, result)
+
+                if completed_counts[user_index] == len(site_list):
+                    user_results = results.pop(user_index)
+                    ordered_results = [
+                        user_results[index]
+                        for index in range(len(site_list))
+                    ]
+                    yield username, ordered_results
+
+            submit_available()
