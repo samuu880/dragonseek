@@ -5,7 +5,6 @@ set -e
 pkg update -y
 pkg install -y python
 
-python -m pip install -r requirements.txt
+python -m pip install requests
 
 printf "\nDragonSeek was installed successfully.\n"
-printf "Start it with: python main.py username\n"
