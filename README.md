@@ -38,8 +38,8 @@ Blank lines and lines starting with `#` are skipped, and duplicates are checked 
 | `-f`, `--format` | `txt`, `csv`, `json`, `html` or `md` | `txt` |
 | `-o`, `--output` | Report folder | `results` |
 | `-t`, `--timeout` | Request timeout (seconds) | `8` |
-| `-w`, `--workers` | Simultaneous checks (1–10) | `10` |
-| `--host-delay` | Pause between requests to the same host (min. 1s) | `1` |
+| `-w`, `--workers` | Simultaneous checks (1 to 10) | `10` |
+| `--host-delay` | Pause between requests to the same host (min 1s) | `1` |
 | `--color` | `auto`, `always` or `never` | `auto` |
 
 ## Reading the results
