@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Mapping
 
-SUPPORTED_FORMATS = {"txt", "csv", "json", "html", "md"}
+FORMATS = {"txt", "csv", "json", "html", "md"}
 
 def _safe_filename(value: str) -> str:
     cleaned = re.sub(r"[^\w.-]+", "_", value, flags=re.UNICODE).strip("._")
@@ -24,7 +24,7 @@ def export(
     folder: str | Path = "results",
 ) -> Path:
     fmt = fmt.lower().lstrip(".")
-    if fmt not in SUPPORTED_FORMATS:
+    if fmt not in FORMATS:
         raise ValueError(f"Unsupported report format: {fmt}")
 
     rows = list(items)
