@@ -88,20 +88,12 @@ def check_all(
     host_delay: float = MIN_HOST_DELAY,
     on_result: Callable[[dict[str, str]], None] | None = None,
 ) -> list[dict[str, str]]:
-    def report_result(_: str, result: dict[str, str]) -> None:
-        if on_result is not None:
-            on_result(result)
-
-    for _, results in check_many(
-        sites,
-        [username],
-        timeout=timeout,
-        workers=workers,
-        host_delay=host_delay,
-        on_result=report_result,
-    ):
-        return results
-    return []
+    callback = (
+        None if on_result is None else lambda _username, result: on_result(result)
+    )
+    return next(
+        check_many(sites, [username], timeout, workers, host_delay, callback)
+    )[1]
 
 
 def check_many(

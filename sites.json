@@ -1658,5 +1658,117 @@
   {
     "name": "Zerion",
     "url": "https://app.zerion.io/{username}"
+  },
+  {
+    "name": "AtCoder",
+    "url": "https://atcoder.jp/users/{username}"
+  },
+  {
+    "name": "Bugcrowd",
+    "url": "https://bugcrowd.com/{username}"
+  },
+  {
+    "name": "Bikemap",
+    "url": "https://www.bikemap.net/en/u/{username}"
+  },
+  {
+    "name": "CGTrader",
+    "url": "https://www.cgtrader.com/designers/{username}"
+  },
+  {
+    "name": "Codecademy",
+    "url": "https://www.codecademy.com/profiles/{username}"
+  },
+  {
+    "name": "Couchsurfing",
+    "url": "https://www.couchsurfing.com/people/{username}"
+  },
+  {
+    "name": "crates.io",
+    "url": "https://crates.io/users/{username}"
+  },
+  {
+    "name": "DesignCrowd",
+    "url": "https://www.designcrowd.com/profile/{username}"
+  },
+  {
+    "name": "F6S",
+    "url": "https://www.f6s.com/{username}"
+  },
+  {
+    "name": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/{username}"
+  },
+  {
+    "name": "Frontend Mentor",
+    "url": "https://www.frontendmentor.io/profile/{username}"
+  },
+  {
+    "name": "GeeksforGeeks",
+    "url": "https://www.geeksforgeeks.org/user/{username}/"
+  },
+  {
+    "name": "Hardcover",
+    "url": "https://hardcover.app/@{username}"
+  },
+  {
+    "name": "iNaturalist",
+    "url": "https://www.inaturalist.org/people/{username}"
+  },
+  {
+    "name": "Kitsu",
+    "url": "https://kitsu.io/users/{username}"
+  },
+  {
+    "name": "Kattis",
+    "url": "https://open.kattis.com/users/{username}"
+  },
+  {
+    "name": "LibraryThing",
+    "url": "https://www.librarything.com/profile/{username}"
+  },
+  {
+    "name": "ListenBrainz",
+    "url": "https://listenbrainz.org/user/{username}/"
+  },
+  {
+    "name": "MetaCPAN",
+    "url": "https://metacpan.org/author/{username}"
+  },
+  {
+    "name": "Rosalind",
+    "url": "https://rosalind.info/users/{username}"
+  },
+  {
+    "name": "Root-Me",
+    "url": "https://www.root-me.org/{username}?lang=en"
+  },
+  {
+    "name": "SourceHut",
+    "url": "https://sr.ht/~{username}"
+  },
+  {
+    "name": "SPOJ",
+    "url": "https://www.spoj.com/users/{username}"
+  },
+  {
+    "name": "ThemeForest",
+    "url": "https://themeforest.net/user/{username}"
+  },
+  {
+    "name": "Tildes",
+    "url": "https://tildes.net/user/{username}"
+  },
+  {
+    "name": "Tripadvisor",
+    "url": "https://www.tripadvisor.com/Profile/{username}"
+  },
+  {
+    "name": "TryHackMe",
+    "url": "https://tryhackme.com/p/{username}"
+  },
+  {
+    "name": "Warpcast",
+    "url": "https://warpcast.com/{username}"
   }
 ]

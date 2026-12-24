@@ -10,7 +10,6 @@ from dragonseek.sites import load_sites
 
 
 USERNAME_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,40}")
-RESET = "\033[0m"
 COLORS = {
     "green": "\033[92m",
     "cyan": "\033[96m",
