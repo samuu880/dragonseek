@@ -16,6 +16,7 @@ COLORS = {
     "gray": "\033[90m",
     "yellow": "\033[93m",
 }
+RESET = "\033[0m"
 
 
 def colorize(value: str, color: str, enabled: bool) -> str:
@@ -100,7 +101,10 @@ def collect_usernames(
 
     if not usernames:
         prompt = colorize("Usernames (separate with spaces): ", "cyan", use_color)
-        usernames = input(prompt).split()
+        try:
+            usernames = input(prompt).split()
+        except EOFError:
+            parser.error("provide at least one username")
     if not usernames:
         parser.error("provide at least one username")
 
@@ -140,7 +144,7 @@ def main() -> None:
     usernames = collect_usernames(args, parser, use_color)
     try:
         sites = load_sites()
-    except (FileNotFoundError, OSError, ValueError) as exc:
+    except (FileNotFoundError, OSError, UnicodeError, ValueError) as exc:
         parser.error(str(exc))
 
     heading = colorize("DragonSeek public profile check", "green", use_color)
@@ -167,7 +171,11 @@ def main() -> None:
 
     def show_result(username: str, item: dict[str, str]) -> None:
         status = item["status"]
-        label = colorize(f"[{status:<10}]", status_colors[status], use_color)
+        label = colorize(
+            f"[{status:<10}]",
+            status_colors.get(status, "yellow"),
+            use_color,
+        )
         username_prefix = (
             f"{colorize('@' + username, 'cyan', use_color)} "
             if len(usernames) > 1

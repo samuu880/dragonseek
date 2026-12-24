@@ -1,5 +1,7 @@
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
+
 
 def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
     sites_path = (
@@ -32,6 +34,9 @@ def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
             raise ValueError(f"Missing URL for {name}.")
         if "{username}" not in url:
             raise ValueError(f"Username template is missing for {name}.")
+        parsed_url = urlsplit(url)
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+            raise ValueError(f"Invalid URL for {name}.")
 
         name_key = name.strip().lower()
         url_key = url.strip().lower()

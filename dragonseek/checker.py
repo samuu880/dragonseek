@@ -3,7 +3,7 @@ from math import isfinite
 from threading import Lock, local
 from time import monotonic, sleep
 from typing import Callable, Iterable, Iterator, Mapping
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import requests
 
@@ -44,22 +44,29 @@ def check(
     timeout: float = 8,
     host_delay: float = MIN_HOST_DELAY,
 ) -> dict[str, str]:
-    name = site.get("name", "Unknown").strip() or "Unknown"
-    url_template = site.get("url", "")
-    url = url_template.replace("{username}", username)
+    raw_name = site.get("name", "Unknown")
+    raw_url = site.get("url", "")
+    name = raw_name.strip() if isinstance(raw_name, str) else "Unknown"
+    name = name or "Unknown"
+    url_template = raw_url if isinstance(raw_url, str) else ""
+    url = url_template.replace("{username}", quote(username, safe=""))
 
-    if not url.startswith(("https://", "http://")):
+    if not url_template or not url.startswith(("https://", "http://")):
         return {"site": name, "url": url, "status": "UNKNOWN"}
 
-    host = urlsplit(url).netloc.lower()
-    host_lock = _get_host_lock(host)
     try:
-        with host_lock:
-            elapsed = monotonic() - _host_last_request.get(host, 0)
-            if elapsed < host_delay:
-                sleep(host_delay - elapsed)
-            _host_last_request[host] = monotonic()
+        host = urlsplit(url).netloc.lower()
+    except ValueError:
+        return {"site": name, "url": url, "status": "UNKNOWN"}
+    if not host:
+        return {"site": name, "url": url, "status": "UNKNOWN"}
+    with _get_host_lock(host):
+        elapsed = monotonic() - _host_last_request.get(host, 0)
+        if elapsed < host_delay:
+            sleep(host_delay - elapsed)
+        _host_last_request[host] = monotonic()
 
+        try:
             with _session().get(
                 url,
                 timeout=timeout,
@@ -67,15 +74,18 @@ def check(
                 stream=True,
             ) as response:
                 status_code = response.status_code
+        except requests.RequestException:
+            status_code = None
 
+    if status_code is None:
+        status = "UNKNOWN"
+    else:
         if status_code in (404, 410):
             status = "NOT_FOUND"
         elif 200 <= status_code < 400:
             status = "POSSIBLE"
         else:
             status = "UNKNOWN"
-    except requests.RequestException:
-        status = "UNKNOWN"
 
     return {"site": name, "url": url, "status": status}
 
@@ -88,12 +98,18 @@ def check_all(
     host_delay: float = MIN_HOST_DELAY,
     on_result: Callable[[dict[str, str]], None] | None = None,
 ) -> list[dict[str, str]]:
-    callback = (
-        None if on_result is None else lambda _username, result: on_result(result)
-    )
-    return next(
-        check_many(sites, [username], timeout, workers, host_delay, callback)
-    )[1]
+    def report_result(_username: str, result: dict[str, str]) -> None:
+        if on_result is not None:
+            on_result(result)
+
+    return next(check_many(
+        sites,
+        [username],
+        timeout,
+        workers,
+        host_delay,
+        report_result,
+    ))[1]
 
 
 def check_many(
@@ -122,17 +138,9 @@ def check_many(
         return
 
     def generate_tasks() -> Iterator[tuple[int, str, int, Mapping[str, str]]]:
-        for chunk_start in range(0, len(username_list), workers):
-            user_chunk = list(
-                enumerate(
-                    username_list[chunk_start : chunk_start + workers],
-                    start=chunk_start,
-                )
-            )
-            for site_offset in range(len(site_list)):
-                for user_index, username in user_chunk:
-                    site_index = (site_offset + user_index - chunk_start) % len(site_list)
-                    yield user_index, username, site_index, site_list[site_index]
+        for user_index, username in enumerate(username_list):
+            for site_index, site in enumerate(site_list):
+                yield user_index, username, site_index, site
 
     tasks = iter(generate_tasks())
     active: dict[Future[dict[str, str]], tuple[int, str, int]] = {}
