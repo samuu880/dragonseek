@@ -4,7 +4,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Iterable, Mapping
+from typing import Iterable, Mapping, Union
 
 FORMATS = {"txt", "csv", "json", "html", "md"}
 
@@ -15,13 +15,13 @@ def _safe_filename(value: str) -> str:
 
 
 def _markdown(value: object) -> str:
-    return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
+    return str(value).replace("\\", "\\\\").replace("\n", " ")
 
 def export(
     items: Iterable[Mapping[str, object]],
     username: str,
     fmt: str,
-    folder: str | Path = "results",
+    folder: Union[str, Path] = "results",
 ) -> Path:
     fmt = fmt.lower().lstrip(".")
     if fmt not in FORMATS:
@@ -57,21 +57,20 @@ def export(
         with path.open("w", encoding="utf-8") as file:
             for item in rows:
                 file.write(
-                    f"{item.get('site', '')} | "
-                    f"{item.get('status', '')} | "
-                    f"{item.get('url', '')}\n"
+                    f"Site: {item.get('site', '')}\n"
+                    f"Status: {item.get('status', '')}\n"
+                    f"URL: {item.get('url', '')}\n"
+                    "\n"
                 )
 
     elif fmt == "md":
         with path.open("w", encoding="utf-8") as file:
             file.write(f"# DragonSeek report: {_markdown(username)}\n\n")
-            file.write("| Site | Status | URL |\n")
-            file.write("|---|---|---|\n")
             for item in rows:
                 file.write(
-                    f"| {_markdown(item.get('site', ''))} "
-                    f"| {_markdown(item.get('status', ''))} "
-                    f"| {_markdown(item.get('url', ''))} |\n"
+                    f"## {_markdown(item.get('site', ''))}\n\n"
+                    f"Status: {_markdown(item.get('status', ''))}\n\n"
+                    f"URL: {_markdown(item.get('url', ''))}\n\n"
                 )
 
     else:

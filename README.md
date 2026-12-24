@@ -32,26 +32,22 @@ Blank lines and lines starting with `#` are skipped, and duplicates are checked 
 
 ## Options
 
-| Option | What it does | Default |
-|---|---|---|
-| `-i`, `--usernames-file` | Load usernames from a file | none |
-| `-f`, `--format` | `txt`, `csv`, `json`, `html` or `md` | `txt` |
-| `-o`, `--output` | Report folder | `results` |
-| `-t`, `--timeout` | Request timeout (seconds) | `8` |
-| `-w`, `--workers` | Simultaneous checks (1 to 10) | `10` |
-| `--host-delay` | Pause between requests to the same host (min 1s) | `1` |
-| `--color` | `auto`, `always` or `never` | `auto` |
+- `-i`, `--usernames-file`: Load usernames from a file. Default: none.
+- `-f`, `--format`: Choose `txt`, `csv`, `json`, `html`, or `md`. Default: `txt`.
+- `-o`, `--output`: Set the report folder. Default: `results`.
+- `-t`, `--timeout`: Set the request timeout in seconds. Default: `8`.
+- `-w`, `--workers`: Set simultaneous checks from 1 to 32. Default: `32`.
+- `--host-delay`: Pause between requests to the same host. Minimum: `0.5` seconds. Default: `0.5`.
+- `--color`: Choose `auto`, `always`, or `never`. Default: `auto`.
 
 ## Reading the results
 
 Each username gets its own timestamped report. Existing files are never overwritten: a suffix is added instead.
 
-| Status | Meaning |
-|---|---|
-| `POSSIBLE` | The profile page responded or redirected |
-| `NOT_FOUND` | The site returned 404 or 410 |
-| `UNKNOWN` | No clear answer (other response or connection issue) |
+- `POSSIBLE`: The profile page responded or redirected.
+- `NOT_FOUND`: The site returned 404 or 410.
+- `UNKNOWN`: No clear answer is available because of another response or a connection issue.
 
 ## Play nice
 
-Up to 10 checks run at once across the whole batch, while requests to the same host go one at a time, at least a second apart. This speeds things up but **doesn't bypass rate limits**. Respect each site's terms, and stop if asked.
+Up to 32 checks run at once across the whole batch. Requests to the same host stay serialized and wait at least half a second between calls. This improves throughput without bypassing rate limits. Respect each site's terms, and stop if asked.

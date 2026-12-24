@@ -157,15 +157,21 @@ def main() -> None:
     completed_usernames = 0
 
     if len(usernames) == 1:
-        title = f"{heading} | {colorize('@' + usernames[0], 'cyan', use_color)}"
+        title = f"{heading}  /  Target: {colorize('@' + usernames[0], 'cyan', use_color)}"
     else:
-        title = f"{heading} | Batch of {len(usernames)} usernames"
+        title = f"{heading}  /  Batch of {len(usernames)} usernames"
     print(f"\n{title}\n", flush=True)
     username_label = "username" if len(usernames) == 1 else "usernames"
     site_label = "site" if len(sites) == 1 else "sites"
     print(
-        f"Checking {len(usernames)} {username_label} across {len(sites)} "
-        f"{site_label} with up to {args.workers} workers...\n",
+        f"Scan initialized for {len(usernames)} {username_label} across "
+        f"{len(sites)} {site_label}.",
+        flush=True,
+    )
+    print(
+        f"Concurrency: {args.workers} threads. "
+        f"Per host delay: {args.host_delay:g} seconds. "
+        f"Timeout: {args.timeout:g} seconds.\n",
         flush=True,
     )
 
@@ -203,6 +209,11 @@ def main() -> None:
             summary = colorize(summary_text, "cyan", use_color)
             print(f"\n{summary}")
             print(f"{colorize('Report:', 'cyan', use_color)} {report}")
+            if len(usernames) > 1:
+                print(
+                    f"{colorize('Progress:', 'cyan', use_color)} "
+                    f"{completed_usernames}/{len(usernames)} usernames complete"
+                )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

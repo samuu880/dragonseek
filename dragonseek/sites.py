@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
+from typing import Optional, Union
 from urllib.parse import urlsplit
 
 
-def load_sites(path: str | Path | None = None) -> list[dict[str, str]]:
+def load_sites(path: Optional[Union[str, Path]] = None) -> list[dict[str, str]]:
     sites_path = (
         Path(path)
         if path is not None

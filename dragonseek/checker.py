@@ -2,13 +2,13 @@ from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from math import isfinite
 from threading import Lock, local
 from time import monotonic, sleep
-from typing import Callable, Iterable, Iterator, Mapping
+from typing import Callable, Iterable, Iterator, Mapping, Optional
 from urllib.parse import quote, urlsplit
 
 import requests
 
-MAX_WORKERS = 10
-MIN_HOST_DELAY = 1.0
+MAX_WORKERS = 32
+MIN_HOST_DELAY = 0.5
 
 HEADERS = {
     "User-Agent": (
@@ -29,6 +29,13 @@ def _session() -> requests.Session:
     if session is None:
         session = requests.Session()
         session.headers.update(HEADERS)
+        adapter = requests.adapters.HTTPAdapter(
+            pool_connections=32,
+            pool_maxsize=32,
+            max_retries=0,
+        )
+        session.mount("https://", adapter)
+        session.mount("http://", adapter)
         _thread_session.session = session
     return session
 
@@ -96,7 +103,7 @@ def check_all(
     timeout: float = 8,
     workers: int = MAX_WORKERS,
     host_delay: float = MIN_HOST_DELAY,
-    on_result: Callable[[dict[str, str]], None] | None = None,
+    on_result: Optional[Callable[[dict[str, str]], None]] = None,
 ) -> list[dict[str, str]]:
     def report_result(_username: str, result: dict[str, str]) -> None:
         if on_result is not None:
@@ -118,7 +125,7 @@ def check_many(
     timeout: float = 8,
     workers: int = MAX_WORKERS,
     host_delay: float = MIN_HOST_DELAY,
-    on_result: Callable[[str, dict[str, str]], None] | None = None,
+    on_result: Optional[Callable[[str, dict[str, str]], None]] = None,
 ) -> Iterator[tuple[str, list[dict[str, str]]]]:
     """Check usernames across sites with a shared, bounded worker pool."""
     if workers <= 0:
