@@ -97,29 +97,32 @@ def main() -> None:
     if not USERNAME_PATTERN.fullmatch(username):
         parser.error("username must contain 1-40 letters, digits, dots, underscores, or hyphens")
 
+    heading = colorize("DRAGONSEEK // PUBLIC PROFILE CHECK", "green", use_color)
+    print(f"\n{heading} | {colorize('@' + username, 'cyan', use_color)}\n", flush=True)
     try:
         sites = load_sites()
+        print(f"Checking {len(sites)} sites...\n", flush=True)
+        status_colors = {
+            "POSSIBLE": "green",
+            "NOT_FOUND": "gray",
+            "UNKNOWN": "yellow",
+        }
+
+        def show_result(item: dict[str, str]) -> None:
+            status = item["status"]
+            label = colorize(f"[{status:<10}]", status_colors[status], use_color)
+            print(f"{label} {item['site']}", flush=True)
+
         results = check_all(
             sites,
             username,
             timeout=args.timeout,
             workers=args.workers,
             host_delay=args.host_delay,
+            on_result=show_result,
         )
     except (FileNotFoundError, OSError, ValueError) as exc:
         parser.error(str(exc))
-
-    heading = colorize("DRAGONSEEK // PUBLIC PROFILE CHECK", "green", use_color)
-    print(f"\n{heading} | {colorize('@' + username, 'cyan', use_color)}\n")
-    status_colors = {
-        "POSSIBLE": "green",
-        "NOT_FOUND": "gray",
-        "UNKNOWN": "yellow",
-    }
-    for item in results:
-        status = item["status"]
-        label = colorize(f"[{status:<10}]", status_colors[status], use_color)
-        print(f"{label} {item['site']}")
 
     try:
         report = export(results, username, args.format, args.output)

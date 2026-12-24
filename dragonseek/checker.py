@@ -1,10 +1,10 @@
 import requests
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from math import isfinite
 from threading import Lock, local
 from time import monotonic, sleep
-from typing import Iterable, Mapping
+from typing import Callable, Iterable, Mapping
 from urllib.parse import urlsplit
 
 MAX_WORKERS = 5
@@ -86,6 +86,7 @@ def check_all(
     timeout: float = 8,
     workers: int = MAX_WORKERS,
     host_delay: float = MIN_HOST_DELAY,
+    on_result: Callable[[dict[str, str]], None] | None = None,
 ) -> list[dict[str, str]]:
     if workers <= 0:
         raise ValueError("workers must be greater than zero")
@@ -96,10 +97,17 @@ def check_all(
     if not isfinite(host_delay) or host_delay < MIN_HOST_DELAY:
         raise ValueError(f"host delay cannot be less than {MIN_HOST_DELAY} second")
 
+    site_list = list(sites)
+    results: dict[int, dict[str, str]] = {}
     with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="dragonseek") as executor:
-        return list(
-            executor.map(
-                lambda site: check(site, username, timeout, host_delay),
-                sites,
-            )
-        )
+        futures = {
+            executor.submit(check, site, username, timeout, host_delay): index
+            for index, site in enumerate(site_list)
+        }
+        for future in as_completed(futures):
+            result = future.result()
+            results[futures[future]] = result
+            if on_result is not None:
+                on_result(result)
+
+    return [results[index] for index in range(len(site_list))]
