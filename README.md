@@ -66,7 +66,7 @@ Run DragonSeek without arguments to enter usernames interactively, separated by 
 
 ## Results
 
-Each username gets its own timestamped report. Existing files are never overwritten; DragonSeek automatically adds a suffix when a filename is already in use.
+Each username gets its own timestamped report. Existing files are never overwritten, DragonSeek automatically adds a suffix when a filename is already in use.
 
 | Status | Meaning |
 | --- | --- |
