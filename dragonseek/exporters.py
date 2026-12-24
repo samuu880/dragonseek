@@ -6,9 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Mapping
 
-
 SUPPORTED_FORMATS = {"txt", "csv", "json", "html", "md"}
-
 
 def _safe_filename(value: str) -> str:
     cleaned = re.sub(r"[^\w.-]+", "_", value, flags=re.UNICODE).strip("._")
