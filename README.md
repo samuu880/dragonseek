@@ -4,12 +4,6 @@
 
 # DragonSeek
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Termux%20%7C%20Windows%20%7C%20macOS-lightgrey)
-![Reports](https://img.shields.io/badge/Reports-TXT%20%7C%20CSV%20%7C%20JSON%20%7C%20HTML%20%7C%20MD-green)
-
-</div>
-
 DragonSeek helps you find where a username may have a public presence across multiple websites. Search a single username or process an entire list, then generate clean reports in your preferred format.
 
 > [!WARNING]
