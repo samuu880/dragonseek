@@ -1,81 +1,89 @@
 <div align="center">
 
-# DragonSeek
+<img src="dragonseek.png" alt="DragonSeek Logo" width="180">
 
-**One username, many places to look.**
+DragonSeek
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/Termux-supported-000000?logo=android&logoColor=white)
-![Reports](https://img.shields.io/badge/reports-txt%20%7C%20csv%20%7C%20json%20%7C%20html%20%7C%20md-blue)
+One username. Multiple platforms. One search.
 
-[Quick start](#quick-start) · [Usage](#usage) · [Options](#options) · [Results](#results)
+!Python !Platform !Reports
+
+Quick start · Usage · Options · Results
 
 </div>
 
----
+DragonSeek helps you discover where a username may have a public presence across multiple websites. Search individual usernames or process entire lists, then export clean, organized reports in your preferred format.
 
-DragonSeek checks whether a username might have a public profile across a range of websites. Search one name or a whole list, and get a tidy report for each.
+[!WARNING]
+A match is only an indication that a profile may exist. It does not verify the identity or ownership of an account.
+Quick start
 
-> [!WARNING]
-> A match is a clue, not proof. It doesn't confirm who owns the profile.
+You'll need Python 3.10+ and the requests library.
 
-## Quick start
-
-Requires **Python 3.10+** and `requests`.
-
-```bash
+bash
 python -m pip install requests
 python main.py alice
-```
 
-> [!TIP]
-> On Termux, you can run the installer instead: `bash install.sh`
+[!TIP]
+Using Termux? Run the included installer:
+bash install.sh
+Usage
 
-## Usage
+Search multiple usernames in one go:
 
-```bash
-# Several usernames at once
+bash
 python main.py alice bob carol
 
-# From a file (one username per line)
+
+Load usernames from a text file (one per line):
+
+bash
 python main.py --usernames-file usernames.txt
 
-# Mix both, export to CSV, choose the folder
+
+Combine both methods and customize the output:
+
+bash
 python main.py alice -i usernames.txt -f csv -o reports
-```
 
-Run it with no usernames and it will ask you for them (separated by spaces).
 
-- Blank lines and lines starting with `#` are skipped
-- Duplicates are checked only once
-- Usernames can be 1–40 characters: letters, numbers, `.`, `_` and `-`
+You can also launch DragonSeek without arguments and enter usernames interactively, separated by spaces.
 
-## Options
+Input rules:
 
-| Option | Description | Default |
-|---|---|---|
-| `-i`, `--usernames-file` | Load usernames from a file | none |
-| `-f`, `--format` | `txt`, `csv`, `json`, `html` or `md` | `txt` |
-| `-o`, `--output` | Report folder | `results` |
-| `-t`, `--timeout` | Request timeout (seconds) | `8` |
-| `-w`, `--workers` | Simultaneous checks (1 to 32) | `32` |
-| `--host-delay` | Pause between requests to the same host (min. 0.5s) | `0.5` |
-| `--color` | `auto`, `always` or `never` | `auto` |
-| `--no-animation` | Skip the startup console animation | disabled |
+Empty lines and lines beginning with # are ignored.
+Duplicate usernames are automatically removed.
+Valid usernames must be 1–40 characters long and may contain letters, numbers, ., _ and -.
+Options
+Option	Description	Default
+-i, --usernames-file	Read usernames from a file	none
+-f, --format	Report format: txt, csv, json, html or md	txt
+-o, --output	Directory where reports are saved	results
+-t, --timeout	Maximum request timeout (seconds)	8
+-w, --workers	Number of concurrent checks (1–32)	32
+--host-delay	Minimum delay between requests to the same host (seconds)	0.5
+--color	Terminal colors: auto, always or never	auto
+--no-animation	Disable the startup console animation	disabled
+Results
 
-## Results
+Every username gets its own timestamped report. Reports are saved without overwriting existing files; if a filename is already taken, DragonSeek automatically adds a suffix.
 
-Each username gets its own timestamped report. Existing files are never overwritten: a suffix is added instead.
+Each check returns one of three statuses:
 
-| Status | Meaning |
-|---|---|
-| `POSSIBLE` | The profile page responded or redirected |
-| `NOT_FOUND` | The site returned 404 or 410 |
-| `UNKNOWN` | No clear answer (other response or connection issue) |
+Status	Meaning
+POSSIBLE	The profile page responded or redirected.
+NOT_FOUND	The website returned HTTP 404 or 410.
+UNKNOWN	No reliable result was obtained due to another response or a connection issue.
 
-## Responsible use
+Reports can be exported as txt, csv, json, html or md, making results easy to read, share and process.
 
-Up to 32 checks run at once across the whole batch, while requests to the same host go one at a time, at least half a second apart. This speeds things up but **doesn't bypass rate limits**.
+Responsible use
 
-> [!IMPORTANT]
-> Respect each site's terms, and stop if asked.
+DragonSeek can run up to 32 checks concurrently across a batch. Requests to the same host are handled sequentially, with a minimum delay of 0.5 seconds between them.
+
+This helps keep searches efficient, but it does not bypass website rate limits or access restrictions.
+
+[!IMPORTANT]
+Use DragonSeek responsibly. Respect each website's terms of service, follow its restrictions and stop using the tool if requested.
+
+</div>
