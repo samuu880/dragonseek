@@ -58,7 +58,7 @@ Run it with no usernames and it will ask you for them (separated by spaces).
 | `-f`, `--format` | `txt`, `csv`, `json`, `html` or `md` | `txt` |
 | `-o`, `--output` | Report folder | `results` |
 | `-t`, `--timeout` | Request timeout (seconds) | `8` |
-| `-w`, `--workers` | Simultaneous checks (1–32) | `32` |
+| `-w`, `--workers` | Simultaneous checks (1 to 32) | `32` |
 | `--host-delay` | Pause between requests to the same host (min. 0.5s) | `0.5` |
 | `--color` | `auto`, `always` or `never` | `auto` |
 
