@@ -10,7 +10,7 @@
 ## Installation
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install requests
 ```
 
 For Termux, use the included installer:
