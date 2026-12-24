@@ -12,10 +12,8 @@ def _safe_filename(value: str) -> str:
     cleaned = re.sub(r"[^\w.-]+", "_", value, flags=re.UNICODE).strip("._")
     return cleaned or "username"
 
-
 def _markdown(value: object) -> str:
     return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
-
 
 def export(
     items: Iterable[Mapping[str, object]],
