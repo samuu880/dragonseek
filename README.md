@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="dragonseek.png" alt="dragonseek" width="180">
+<img src="dragonseek.png" alt="dragonseek" width="360">
 
 # DragonSeek
 
