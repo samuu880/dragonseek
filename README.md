@@ -2,8 +2,6 @@
 
 DragonSeek checks whether a username might have a public profile across a range of websites. Search one name or a whole list, and get a tidy report for each.
 
-> A match is a clue, not proof. It doesn't confirm who owns the profile.
-
 ## Quick start
 
 You need **Python 3.10+** and `requests`.
@@ -30,7 +28,7 @@ python main.py alice -i usernames.txt -f csv -o reports
 
 Run it with no usernames and it will simply ask you (separate them with spaces).
 
-Blank lines and lines starting with `#` are skipped, and duplicates are checked only once. Usernames can be 1–40 characters: letters, numbers, `.`, `_` and `-`.
+Blank lines and lines starting with `#` are skipped, and duplicates are checked only once. Usernames can be 1 to 40 characters long: letters, numbers, `.`, `_` and `-`.
 
 ## Options
 
