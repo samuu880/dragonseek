@@ -4,10 +4,9 @@
 
 # DragonSeek
 
-DragonSeek helps you find where a username may have a public presence across multiple websites. Search a single username or process an entire list, then generate clean reports in your preferred format.
+</div>
 
-> [!WARNING]
-> A match is only an indication that a profile may exist. It does not confirm the identity or ownership of an account.
+DragonSeek helps you find where a username may have a public presence across multiple websites. Search a single username or process an entire list, then generate clean reports in your preferred format.
 
 ## Quick start
 
@@ -18,7 +17,6 @@ python -m pip install requests
 python main.py alice
 ```
 
-> [!TIP]
 > On Termux, you can use the included installer:
 >
 > ```bash
